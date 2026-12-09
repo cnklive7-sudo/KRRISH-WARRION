@@ -1,122 +1,109 @@
 <!DOCTYPE html>
-<html lang="si" class="dark" translate="no">
+<html lang="si">
 <head>
     <meta charset="UTF-8">
-    <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UWE | Krish Warrion - Feedback & Video Portal</title>
+
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://krrish-92819-default-rtdb.firebaseio.com https://firebasestorage.googleapis.com https://*.googleapis.com;">
+    <meta name="referrer" content="no-referrer">
+    <title>UWE | Krrish Warrion - Feedback Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
+   
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-      
         body {
-            font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(217, 70, 239, 0.07) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(56, 189, 248, 0.06) 0px, transparent 50%);
+            background-attachment: fixed;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        html.dark body {
             background-color: #020617;
-            color: #f8fafc;
-            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.16) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(217, 70, 239, 0.14) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(56, 189, 248, 0.1) 0px, transparent 50%);
         }
-
-        
-        .ambient-glow {
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background:
-                radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.14), transparent 45%),
-                radial-gradient(circle at 85% 20%, rgba(217, 70, 239, 0.12), transparent 45%),
-                radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.08), transparent 50%);
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
         }
-
-       
-        .glass-card {
-            background: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(148, 163, 184, 0.14);
+      
+        video::-internal-media-controls-download-button,
+        audio::-internal-media-controls-download-button {
+            display: none !important;
         }
-
-       
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+        video::-webkit-media-controls-enclosure {
+            overflow: hidden !important;
         }
-        ::-webkit-scrollbar-track {
-            background: #020617;
+        video::-webkit-media-controls-panel {
+            width: calc(100% + 32px) !important;
         }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(100, 116, 139, 0.4);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(139, 92, 246, 0.7);
-        }
-
-        /* Smooth fade-in animation */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .animate-fade-in {
-            animation: fadeInUp 0.28s ease-out forwards;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        html.dark ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+        html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-violet-500/30 selection:text-violet-200">
-    <div class="ambient-glow"></div>
+<body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-violet-500/30 selection:text-violet-900 dark:selection:text-violet-200 transition-colors duration-200">
+
+   
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
-
-    
-    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-slate-950/75 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-violet-600/25 shrink-0">
-                    <i class="fa-solid fa-shield-halved text-white text-base"></i>
+        
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-violet-600/30">
+                    <i class="fa-solid fa-crown text-white text-lg"></i>
                 </div>
-                <div class="min-w-0">
-                    <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">
-                        UWE <span class="text-violet-400">|</span> Krish Warrion
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-violet-700 via-purple-700 to-fuchsia-600 dark:from-white dark:via-violet-200 dark:to-fuchsia-200 bg-clip-text text-transparent">
+                        UWE | Krrish Warrion
                     </h1>
-                    <p class="text-[11px] text-slate-400 truncate">Community Feedback & Video Portal</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Community Feedback, Video & Voice Portal</p>
                 </div>
             </div>
 
-           
-            <div class="flex items-center gap-2 sm:gap-4">
-                <div class="hidden md:flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-1.5 text-xs">
-                    <div class="flex items-center gap-1.5 text-slate-300">
-                        <i class="fa-solid fa-comments text-violet-400"></i>
-                        <span id="nav-total-count" class="font-bold text-white">0</span>
-                        <span class="text-slate-500">Posts</span>
-                    </div>
-                    <span class="text-slate-700">|</span>
-                    <div class="flex items-center gap-1.5 text-slate-300">
-                        <i class="fa-solid fa-star text-amber-400"></i>
-                        <span id="nav-avg-rating" class="font-bold text-white">0.0</span>
-                    </div>
+       
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="hidden md:flex items-center gap-3 bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3.5 py-1.5 rounded-xl text-xs">
+                    <span class="text-slate-500 dark:text-slate-400">Posts: <strong id="nav-total-count" class="text-slate-900 dark:text-white">0</strong></span>
+                    <span class="text-slate-300 dark:text-slate-700">|</span>
+                    <span class="text-slate-500 dark:text-slate-400">Rating: <strong id="nav-avg-rating" class="text-amber-500 dark:text-amber-400">0.0 ★</strong></span>
                 </div>
 
-               
-                <div id="nav-user-pill" class="hidden items-center gap-2.5 bg-slate-900/90 border border-slate-800 rounded-2xl pl-1.5 pr-2.5 py-1">
-                    <div id="nav-avatar" class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-xs font-bold text-white overflow-hidden shrink-0">
-                        U
+           
+                <button id="theme-toggle-btn" type="button" title="Switch Light / Dark Mode" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-all cursor-pointer">
+                    <i id="theme-toggle-icon" class="fa-solid fa-moon text-violet-600"></i>
+                    <span id="theme-toggle-text" class="hidden sm:inline">Dark</span>
+                </button>
+
+             
+                <div id="nav-profile-box" class="hidden items-center gap-2 bg-violet-500/10 dark:bg-violet-500/15 border border-violet-500/25 dark:border-violet-500/30 px-3 py-1.5 rounded-xl">
+                    <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-[11px] font-bold text-white" id="nav-avatar">U</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-slate-900 dark:text-white truncate max-w-[90px] sm:max-w-[120px]" id="nav-user-name">User</div>
+                        <div class="text-[10px] text-violet-600 dark:text-violet-300 font-mono" id="nav-user-ihd">IHD-000</div>
                     </div>
-                    <div class="hidden sm:block text-left leading-tight">
-                        <div id="nav-user-name" translate="no" class="text-xs font-bold text-white max-w-[110px] truncate">User</div>
-                        <div id="nav-user-ihd" translate="no" class="text-[10px] font-mono text-violet-300 truncate">IHD</div>
-                    </div>
-                    <button id="logout-btn" type="button" title="Log Out"
-                        class="ml-1 p-1.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors">
+                    <button id="logout-btn" title="Logout Profile" class="ml-1 text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition-colors p-1 cursor-pointer">
                         <i class="fa-solid fa-right-from-bracket text-xs"></i>
                     </button>
                 </div>
@@ -124,941 +111,1666 @@
         </div>
     </header>
 
-    
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-      
-        <section id="login-view" class="max-w-lg mx-auto my-4 sm:my-8 animate-fade-in">
-            <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/50">
-                <div class="text-center mb-6">
-                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-violet-600/25 to-fuchsia-600/25 border border-violet-500/30 flex items-center justify-center text-violet-300 text-2xl">
-                        <i class="fa-solid fa-id-card"></i>
+            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+
+              
+                <div id="login-card" class="bg-white/90 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-xl shadow-slate-200/50 dark:shadow-2xl dark:shadow-black/40">
+                    <div class="w-12 h-12 rounded-2xl bg-violet-600/15 dark:bg-violet-600/20 border border-violet-500/30 flex items-center justify-center text-violet-600 dark:text-violet-400 mb-4">
+                        <i class="fa-solid fa-user-shield text-xl"></i>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Profile Login</h2>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        ඇතුළු වූ පසු නැවත Log වීමට අවශ්‍ය නොවේ (Session Saved)
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">ඔබේ Profile එකට Log වන්න</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-6 leading-relaxed">
+                        Videos, Posts, Voice Messages පළ කිරීමට සහ අනෙක් අයගේ පළ කිරීම් බැලීමට පළමුව ඔබේ නම සහ <strong class="text-violet-600 dark:text-violet-300">Your IHD ID</strong> ඇතුළත් කර Log වන්න.
                     </p>
-                </div>
 
-                <form id="login-form" class="space-y-4">
-                   
-                    <div>
-                        <label for="login-name" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                            ඔබේ නම (Your Name) *
-                        </label>
-                        <input id="login-name" type="text" required maxlength="60" translate="no" spellcheck="false"
-                            placeholder="උදා: Kasun Perera"
-                            class="w-full bg-slate-950/70 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all">
-                    </div>
-
-                    <div>
-                        <label for="login-ihd" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                            Your IHD ID *
-                        </label>
-                        <input id="login-ihd" type="text" required maxlength="30" translate="no" spellcheck="false"
-                            placeholder="උදා: IHD-045"
-                            class="w-full bg-slate-950/70 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all">
-                    </div>
-
-                    <!-- Profile Picture Upload / URL -->
-                    <div class="bg-slate-950/50 border border-slate-800/90 rounded-2xl p-3.5 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                                Profile Picture (Optional)
-                            </span>
-                            <button id="clear-avatar-btn" type="button" class="hidden text-[11px] text-rose-400 hover:underline">
-                                Remove Photo
-                            </button>
-                        </div>
-
-                        <div class="flex items-center gap-3.5">
-                            <div id="login-avatar-preview" class="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-400 font-bold text-lg overflow-hidden shrink-0">
-                                <i class="fa-solid fa-user"></i>
-                            </div>
-                            <div class="flex-1 space-y-2 min-w-0">
-                                <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/30 text-violet-200 text-xs font-semibold cursor-pointer transition-colors">
-                                    <i class="fa-solid fa-camera"></i>
-                                    <span>Choose Photo</span>
-                                    <input id="login-photo-file" type="file" accept="image/*" class="hidden">
-                                </label>
-                                <input id="login-photo-url" type="url" placeholder="Or paste image URL (https://...)"
-                                    class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-all">
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="submit"
-                        class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-bold text-sm shadow-lg shadow-violet-600/25 transition-all flex items-center justify-center gap-2">
-                        <span>Continue to Portal</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        
-        <section id="portal-view" class="hidden space-y-6 animate-fade-in">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-                
-                <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
-                    <!-- Current User Banner -->
-                    <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800/80">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div id="form-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center font-bold text-white overflow-hidden shrink-0">
-                                U
-                            </div>
-                            <div class="min-w-0">
-                                <div id="form-user-name" translate="no" class="font-bold text-sm text-white truncate">User</div>
-                                <div id="form-user-ihd" translate="no" class="text-xs font-mono text-violet-300 truncate">IHD</div>
-                            </div>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-semibold shrink-0">
-                            <i class="fa-solid fa-circle text-[7px] mr-1"></i>Live
-                        </span>
-                    </div>
-
-                    <form id="feedback-form" class="space-y-4">
-                        
+                    <form id="login-form" class="space-y-4">
                         <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                                    ඇගයීම (Rating)
-                                </label>
-                                <span id="rating-label" class="text-xs font-semibold text-amber-400">5/5 - විශිෂ්ටයි</span>
-                            </div>
-                            <div id="star-rating-group" class="flex items-center gap-2 bg-slate-950/60 border border-slate-800 rounded-2xl px-4 py-2.5">
-                                <button type="button" data-rating="1" class="star-btn text-xl text-amber-400 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
-                                <button type="button" data-rating="2" class="star-btn text-xl text-amber-400 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
-                                <button type="button" data-rating="3" class="star-btn text-xl text-amber-400 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
-                                <button type="button" data-rating="4" class="star-btn text-xl text-amber-400 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
-                                <button type="button" data-rating="5" class="star-btn text-xl text-amber-400 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
-                            </div>
-                            <input id="rating-input" type="hidden" value="5">
+                            <label for="login-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">ඔබේ නම (Your Name) *</label>
+                            <input type="text" id="login-name" maxlength="50" required placeholder="උදා: Kasun Perera" 
+                                class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all">
                         </div>
 
-      
                         <div>
-                            <div class="flex justify-between items-center mb-1.5">
-                                <label for="feedback-message" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                                    ඔබේ අදහස (Feedback) *
-                                </label>
-                                <span id="char-count" class="text-[11px] text-slate-500">0 / 300</span>
-                            </div>
-                            <textarea id="feedback-message" rows="3" maxlength="300" required translate="no" spellcheck="false" lang="si"
-                                placeholder="UWE | Krish Warrion ගැන ඔබට සිතෙන දේ සිංහලෙන් හෝ ඉංග්‍රීසියෙන් මෙහි ලියන්න..."
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all resize-none"></textarea>
+                            <label for="login-ihd" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Your IHD ID *</label>
+                            <input type="text" id="login-ihd" maxlength="30" required placeholder="උදා: IHD-12345" 
+                                class="w-full bg-slate-50 dark:bg-slate-950/70 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white font-mono placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all">
                         </div>
 
-                       
-                        <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-3.5 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                                    <i class="fa-solid fa-video text-fuchsia-400 mr-1.5"></i>Add Video (Optional)
-                                </span>
-                                <button id="clear-video-btn" type="button" class="hidden text-[11px] text-rose-400 hover:underline">
-                                    Clear Video
-                                </button>
-                            </div>
-
-                           
-                            <div class="flex flex-wrap items-center gap-2">
-                                <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer transition-colors">
-                                    <i class="fa-solid fa-file-video text-violet-400"></i>
-                                    <span id="video-file-label">Choose Video File</span>
-                                    <input id="video-file-input" type="file" accept="video/*" class="hidden">
-                                </label>
-                                <span class="text-[11px] text-slate-500">MP4 / WebM / YouTube link</span>
-                            </div>
-
-                            
-                            <input id="video-url-input" type="url" placeholder="Paste Video URL (YouTube or .mp4 link)"
-                                class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-all">
-
-                            <!-- Mandatory Gender Selection (Revealed whenever a video is provided) -->
-                            <div id="video-gender-box" class="hidden pt-2 border-t border-slate-800/80">
-                                <label class="block text-xs font-bold text-amber-300 mb-2">
-                                    Select Video Category / Gender * (Required for Videos)
-                                </label>
-                                <div class="grid grid-cols-2 gap-2.5">
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="video-gender" value="Male" class="peer sr-only">
-                                        <div class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300 peer-checked:bg-sky-500/20 peer-checked:border-sky-400 peer-checked:text-sky-200 transition-all">
-                                            <i class="fa-solid fa-mars text-sky-400"></i>
-                                            <span>Male</span>
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="video-gender" value="Female" class="peer sr-only">
-                                        <div class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300 peer-checked:bg-pink-500/20 peer-checked:border-pink-400 peer-checked:text-pink-200 transition-all">
-                                            <i class="fa-solid fa-venus text-pink-400"></i>
-                                            <span>Female</span>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                      
-                        <button id="submit-btn" type="submit"
-                            class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-bold text-sm shadow-lg shadow-violet-600/25 transition-all flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-paper-plane"></i>
-                            <span>Publish Feedback</span>
+                        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-semibold text-sm shadow-lg shadow-violet-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Profile එකට පිවිසෙන්න</span>
+                            <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     </form>
                 </div>
 
                
-                <div class="lg:col-span-7 space-y-4">
-                    <!-- Filter & Counter Bar -->
-                    <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" data-filter="all"
-                                class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-md shadow-violet-600/20 transition-all">
-                                All
-                            </button>
-                            <button type="button" data-filter="Male"
-                                class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700/70 transition-all">
-                                <i class="fa-solid fa-mars text-sky-400 mr-1"></i>Male Videos
-                            </button>
-                            <button type="button" data-filter="Female"
-                                class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700/70 transition-all">
-                                <i class="fa-solid fa-venus text-pink-400 mr-1"></i>Female Videos
-                            </button>
+                <div id="feedback-card" class="hidden bg-white/90 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-xl shadow-slate-200/50 dark:shadow-2xl dark:shadow-black/40">
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-200 dark:border-slate-800/80">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">අලුත් පළ කිරීමක් එක් කරන්න</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Video, Post හෝ Voice Message පළ කරන්න</p>
                         </div>
-                        <div id="showing-count" class="text-xs font-semibold text-slate-400">
-                            Showing 0 items
-                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Protected DB
+                        </span>
                     </div>
 
-                    
-                    <div id="feedback-list" class="space-y-4">
-                        <div class="glass-card rounded-3xl p-8 text-center text-slate-400 text-sm">
-                            <i class="fa-solid fa-circle-notch fa-spin text-violet-400 text-xl mb-2"></i>
-                            <p>Loading feedbacks & videos...</p>
+                    <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 mb-4">
+                        <button type="button" data-type-tab="video" class="type-tab-btn active flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-sm transition-all cursor-pointer">
+                            <i class="fa-solid fa-video"></i>
+                            <span>Video</span>
+                        </button>
+                        <button type="button" data-type-tab="post" class="type-tab-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-900 transition-all cursor-pointer">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Post</span>
+                        </button>
+                        <button type="button" data-type-tab="voice" class="type-tab-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-900 transition-all cursor-pointer">
+                            <i class="fa-solid fa-microphone"></i>
+                            <span>Voice</span>
+                        </button>
+                    </div>
+
+                    <form id="feedback-form" class="space-y-4">
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Rating ලබා දෙන්න</label>
+                                <span id="rating-label" class="text-xs font-medium text-amber-600 dark:text-amber-400">5.0 - ඉතා විශිෂ්ටයි!</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 justify-center" id="star-container">
+                                <button type="button" data-val="1" class="star-btn text-2xl text-amber-400 transition-transform hover:scale-110 cursor-pointer p-1"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" data-val="2" class="star-btn text-2xl text-amber-400 transition-transform hover:scale-110 cursor-pointer p-1"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" data-val="3" class="star-btn text-2xl text-amber-400 transition-transform hover:scale-110 cursor-pointer p-1"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" data-val="4" class="star-btn text-2xl text-amber-400 transition-transform hover:scale-110 cursor-pointer p-1"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" data-val="5" class="star-btn text-2xl text-amber-400 transition-transform hover:scale-110 cursor-pointer p-1"><i class="fa-solid fa-star"></i></button>
+                            </div>
+                            <input type="hidden" id="feedback-rating" value="5">
                         </div>
+
+                     
+                        <div id="section-video-input" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-video text-fuchsia-500 dark:text-fuchsia-400"></i> Video Upload / Link *
+                                </label>
+                                <button type="button" id="clear-video-btn" class="hidden text-[11px] text-rose-500 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-300 font-medium cursor-pointer">
+                                    <i class="fa-solid fa-xmark"></i> ඉවත් කරන්න
+                                </button>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-violet-500/60 bg-white dark:bg-slate-900/60 text-xs text-slate-600 dark:text-slate-300 cursor-pointer transition-all">
+                                    <i class="fa-solid fa-cloud-arrow-up text-violet-600 dark:text-violet-400"></i>
+                                    <span id="video-file-label">Device එකෙන් Video එකක් තෝරන්න (Max 1GB)</span>
+                                    <input type="file" id="feedback-video-file" accept="video/mp4,video/webm,video/ogg,video/quicktime" class="hidden">
+                                </label>
+                                
+                                <div id="video-upload-progress-wrap" class="hidden space-y-1 pt-1">
+                                    <div class="flex justify-between text-[11px] font-semibold text-violet-600 dark:text-violet-300">
+                                        <span id="video-upload-status">Uploading Video to Cloud...</span>
+                                        <span id="video-upload-percent">0%</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="video-upload-bar" class="h-full bg-gradient-to-r from-violet-600 to-fuchsia-600 transition-all duration-200" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <input type="url" id="feedback-video-url" placeholder="හෝ Video Link (YouTube / Direct MP4 URL) එකක් Paste කරන්න..." 
+                                    class="w-full bg-white dark:bg-slate-900/60 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-all">
+                            </div>
+                        </div>
+
+                        
+                        <div id="section-post-input" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-image text-sky-500 dark:text-sky-400"></i> Post Photo (Optional)
+                                </label>
+                                <button type="button" id="clear-post-img-btn" class="hidden text-[11px] text-rose-500 dark:text-rose-400 hover:text-rose-600 font-medium cursor-pointer">
+                                    <i class="fa-solid fa-xmark"></i> ඉවත් කරන්න
+                                </button>
+                            </div>
+                            <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-violet-500/60 bg-white dark:bg-slate-900/60 text-xs text-slate-600 dark:text-slate-300 cursor-pointer transition-all">
+                                <i class="fa-solid fa-camera text-violet-600 dark:text-violet-400"></i>
+                                <span id="post-img-label">ඡායාරූපයක් එක් කරන්න (Max 3MB - Optional)</span>
+                                <input type="file" id="post-image-file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
+                            </label>
+                        </div>
+
+                        <div id="section-voice-input" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-microphone-lines text-rose-500"></i> Voice Message (Mic) *
+                                </label>
+                                <button type="button" id="clear-voice-btn" class="hidden text-[11px] text-rose-500 dark:text-rose-400 hover:text-rose-600 font-medium cursor-pointer">
+                                    <i class="fa-solid fa-trash-can"></i> මකන්න
+                                </button>
+                            </div>
+
+                       
+                            <div class="flex flex-col items-center justify-center p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-center space-y-2.5">
+                                <button type="button" id="mic-record-btn" class="w-14 h-14 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white shadow-lg shadow-rose-500/30 flex items-center justify-center text-xl transition-all cursor-pointer">
+                                    <i id="mic-record-icon" class="fa-solid fa-microphone"></i>
+                                </button>
+                                <div id="mic-status-text" class="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                    Voice Cut එකක් Record කිරීමට Mic එක ඔබන්න
+                                </div>
+                                <div id="mic-timer" class="hidden text-xs font-mono font-bold text-rose-500">00:00 / 02:00</div>
+                            </div>
+
+                          
+                            <div id="voice-preview-box" class="hidden space-y-1.5">
+                                <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-check"></i> Voice Message එක සූදානම්:
+                                </span>
+                                <audio id="voice-preview-audio" controls controlsList="nodownload" class="w-full h-10 rounded-xl"></audio>
+                            </div>
+                        </div>
+
+                      
+                        <div id="category-selection-box" class="p-3.5 rounded-2xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/30">
+                            <label class="block text-xs font-bold text-amber-700 dark:text-amber-300 mb-2">
+                                <i class="fa-solid fa-layer-group mr-1"></i> Category අනිවාර්යයෙන් තෝරන්න (Male / Female) *
+                            </label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="item-category" value="Male" class="peer sr-only">
+                                    <div class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 text-xs font-semibold peer-checked:bg-blue-600/15 dark:peer-checked:bg-blue-600/25 peer-checked:border-blue-500 peer-checked:text-blue-700 dark:peer-checked:text-blue-300 transition-all">
+                                        <i class="fa-solid fa-mars text-blue-500 dark:text-blue-400"></i> Male
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="item-category" value="Female" class="peer sr-only">
+                                    <div class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 text-xs font-semibold peer-checked:bg-pink-600/15 dark:peer-checked:bg-pink-600/25 peer-checked:border-pink-500 peer-checked:text-pink-700 dark:peer-checked:text-pink-300 transition-all">
+                                        <i class="fa-solid fa-venus text-pink-500 dark:text-pink-400"></i> Female
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+               
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="feedback-message" id="message-field-label" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                                    Description / අදහස <span class="text-slate-400 dark:text-slate-500 font-normal lowercase">(Optional)</span>
+                                </label>
+                                <span id="char-count" class="text-[11px] text-slate-400 dark:text-slate-500">0 / 400</span>
+                            </div>
+                            <textarea id="feedback-message" rows="3" maxlength="400" placeholder="ඔබේ අදහස හෝ විස්තරය මෙහි ලියන්න..." 
+                                class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all resize-none"></textarea>
+                        </div>
+
+                    
+                        <button type="submit" id="submit-post-btn" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-semibold text-sm shadow-lg shadow-violet-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span id="submit-btn-text">Video පළ කරන්න</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <div class="lg:col-span-7 space-y-5">
+                <div class="bg-white/90 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/80 rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">සජීවී පුවරුව (Members Feed)</h3>
+                            <span id="showing-count" class="px-2 py-0.5 rounded-full text-xs font-bold bg-violet-500/15 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">0</span>
+                        </div>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                            <i class="fa-solid fa-lock text-violet-500"></i> Members Only
+                        </span>
+                    </div>
+
+                    <div id="feed-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-1">
+                        <button data-filter="all" class="filter-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 text-white transition-all cursor-pointer whitespace-nowrap">All</button>
+                        <button data-filter="Male" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer whitespace-nowrap"><i class="fa-solid fa-mars text-blue-500 dark:text-blue-400 mr-1"></i>Male</button>
+                        <button data-filter="Female" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer whitespace-nowrap"><i class="fa-solid fa-venus text-pink-500 dark:text-pink-400 mr-1"></i>Female</button>
+                        <button data-filter="video" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer whitespace-nowrap"><i class="fa-solid fa-video text-fuchsia-500 mr-1"></i>Videos</button>
+                        <button data-filter="post" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer whitespace-nowrap"><i class="fa-solid fa-pen-to-square text-sky-500 mr-1"></i>Posts</button>
+                        <button data-filter="voice" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer whitespace-nowrap"><i class="fa-solid fa-microphone text-rose-500 mr-1"></i>Voice</button>
                     </div>
                 </div>
 
+             
+                <div id="feedback-list" class="space-y-4">
+                    <div class="bg-white/80 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 rounded-3xl p-10 text-center">
+                        <i class="fa-solid fa-spinner fa-spin text-2xl text-violet-600 dark:text-violet-400 mb-3"></i>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">දත්ත පූරණය වෙමින් පවතී...</p>
+                    </div>
+                </div>
             </div>
-        </section>
+
+        </div>
     </main>
 
     <script>
-        /**
-         * Firebase Realtime Database configuration for project krrish-92819
-         */
-        const DB_BASE_URL = 'https://krrish-92819-default-rtdb.firebaseio.com';
-        const DB_FEEDBACKS_URL = `${DB_BASE_URL}/uwe_feedbacks.json`;
+        (function() {
+            'use strict';
 
-        // Session storage keys
-        const SESSION_STORAGE_KEY = 'uwe_krish_warrion_session_v1';
-        const SESSION_COOKIE_NAME = 'uwe_krish_session';
+            
+            const RTDB_URL = 'https://krrish-92819-default-rtdb.firebaseio.com/uwe_feedbacks.json';
+            const MAX_VIDEO_SIZE_BYTES = 1024 * 1024 * 1024; /
 
-        // Application state
-        let currentUser = null;
-        let allItems = [];
-        let activeFilter = 'all';
-        let pendingVideoDataUrl = '';
-        let pendingAvatarDataUrl = '';
-
-        // Rating labels in Sinhala
-        const ratingDescriptions = {
-            1: '1/5 - ඉතා දුර්වලයි',
-            2: '2/5 - දුර්වලයි',
-            3: '3/5 - සාමාන්‍යයි',
-            4: '4/5 - හොඳයි',
-            5: '5/5 - විශිෂ්ටයි'
-        };
-
-        // DOM element references
-        const loginView = document.getElementById('login-view');
-        const portalView = document.getElementById('portal-view');
-        const loginForm = document.getElementById('login-form');
-        const loginNameInput = document.getElementById('login-name');
-        const loginIhdInput = document.getElementById('login-ihd');
-        const loginPhotoFile = document.getElementById('login-photo-file');
-        const loginPhotoUrl = document.getElementById('login-photo-url');
-        const loginAvatarPreview = document.getElementById('login-avatar-preview');
-        const clearAvatarBtn = document.getElementById('clear-avatar-btn');
-
-        const navUserPill = document.getElementById('nav-user-pill');
-        const navAvatar = document.getElementById('nav-avatar');
-        const navUserName = document.getElementById('nav-user-name');
-        const navUserIhd = document.getElementById('nav-user-ihd');
-        const logoutBtn = document.getElementById('logout-btn');
-        const navTotalCount = document.getElementById('nav-total-count');
-        const navAvgRating = document.getElementById('nav-avg-rating');
-
-        const formAvatar = document.getElementById('form-avatar');
-        const formUserName = document.getElementById('form-user-name');
-        const formUserIhd = document.getElementById('form-user-ihd');
-
-        const form = document.getElementById('feedback-form');
-        const ratingInput = document.getElementById('rating-input');
-        const ratingLabel = document.getElementById('rating-label');
-        const starBtns = document.querySelectorAll('.star-btn');
-        const messageInput = document.getElementById('feedback-message');
-        const charCount = document.getElementById('char-count');
-
-        const videoFileInput = document.getElementById('video-file-input');
-        const videoFileLabel = document.getElementById('video-file-label');
-        const videoUrlInput = document.getElementById('video-url-input');
-        const videoGenderBox = document.getElementById('video-gender-box');
-        const clearVideoBtn = document.getElementById('clear-video-btn');
-        const submitBtn = document.getElementById('submit-btn');
-
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        const showingCount = document.getElementById('showing-count');
-        const feedbackList = document.getElementById('feedback-list');
-
-        /**
-         * Displays a non-blocking toast message
-         */
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-
-            const styles = {
-                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
-                info: 'bg-slate-900/95 border-violet-500/40 text-slate-200'
-            };
-
-            const icons = {
-                success: 'fa-circle-check text-emerald-400',
-                error: 'fa-circle-exclamation text-rose-400',
-                info: 'fa-circle-info text-violet-400'
-            };
-
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto border rounded-2xl px-4 py-3 shadow-xl backdrop-blur-md flex items-center gap-2.5 text-xs sm:text-sm font-medium animate-fade-in ${styles[type] || styles.info}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} shrink-0"></i><span translate="no">${escapeHTML(message)}</span>`;
-
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(-6px)';
-                toast.style.transition = 'all 0.22s ease';
-                setTimeout(() => toast.remove(), 240);
-            }, 3200);
-        }
-
-        /**
-         * Escapes HTML special characters while preserving Sinhala/UTF-8 text verbatim
-         */
-        function escapeHTML(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        /**
-         * Returns initials for avatar fallback
-         */
-        function getInitials(name) {
-            const cleaned = String(name || 'U').trim();
-            if (!cleaned) return 'U';
-            const parts = cleaned.split(/\s+/);
-            if (parts.length >= 2) {
-                return (parts[0][0] + parts[1][0]).toUpperCase();
-            }
-            return cleaned.slice(0, 2).toUpperCase();
-        }
-
-        /**
-         * Renders either a safe avatar image or initials fallback
-         */
-        function renderAvatarHTML(name, photoUrl, textSizeClass = 'text-xs') {
-            const safePhoto = String(photoUrl || '').trim();
-            if (safePhoto && (safePhoto.startsWith('data:image/') || safePhoto.startsWith('https://') || safePhoto.startsWith('http://'))) {
-                return `<img src="${escapeHTML(safePhoto)}" alt="${escapeHTML(name)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><span style="display:none;" class="w-full h-full items-center justify-center ${textSizeClass} font-bold">${escapeHTML(getInitials(name))}</span>`;
-            }
-            return `<span class="${textSizeClass} font-bold">${escapeHTML(getInitials(name))}</span>`;
-        }
-
-        /**
-         * Formats timestamps strictly in English
-         */
-        function formatTime(timestamp) {
-            const ts = Number(timestamp);
-            if (!ts || Number.isNaN(ts)) return 'Recently';
-
-            const now = Date.now();
-            const diffSec = Math.max(0, Math.floor((now - ts) / 1000));
-
-            if (diffSec < 45) return 'Just now';
-            const diffMin = Math.floor(diffSec / 60);
-            if (diffMin < 60) return `${diffMin} ${diffMin === 1 ? 'min' : 'mins'} ago`;
-            const diffHr = Math.floor(diffMin / 60);
-            if (diffHr < 24) return `${diffHr} ${diffHr === 1 ? 'hour' : 'hours'} ago`;
-            const diffDay = Math.floor(diffHr / 24);
-            if (diffDay < 7) return `${diffDay} ${diffDay === 1 ? 'day' : 'days'} ago`;
-
-            return new Date(ts).toLocaleString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        }
-
-        /**
-         * Extracts YouTube ID if URL points to YouTube
-         */
-        function getYouTubeId(url) {
+            let firebaseStorage = null;
             try {
-                const parsed = new URL(url);
-                if (parsed.hostname.includes('youtu.be')) {
-                    return parsed.pathname.replace('/', '').split('/')[0] || null;
-                }
-                if (parsed.hostname.includes('youtube.com')) {
-                    if (parsed.pathname.startsWith('/shorts/')) {
-                        return parsed.pathname.split('/shorts/')[1]?.split('/')[0] || null;
+                if (typeof firebase !== 'undefined') {
+                    const firebaseConfig = {
+                        projectId: 'krrish-92819',
+                        databaseURL: 'https://krrish-92819-default-rtdb.firebaseio.com',
+                        storageBucket: 'krrish-92819.appspot.com'
+                    };
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp(firebaseConfig);
                     }
-                    if (parsed.pathname.startsWith('/embed/')) {
-                        return parsed.pathname.split('/embed/')[1]?.split('/')[0] || null;
-                    }
-                    return parsed.searchParams.get('v');
+                    firebaseStorage = firebase.storage();
                 }
-            } catch (_) {
+            } catch (e) {}
+
+            
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const themeToggleIcon = document.getElementById('theme-toggle-icon');
+            const themeToggleText = document.getElementById('theme-toggle-text');
+
+            function applyTheme(mode) {
+                const isDark = mode === 'dark';
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
+                    themeToggleIcon.className = 'fa-solid fa-sun text-amber-400';
+                    themeToggleText.textContent = 'Light';
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    themeToggleIcon.className = 'fa-solid fa-moon text-violet-600';
+                    themeToggleText.textContent = 'Dark';
+                }
+                try {
+                    localStorage.setItem('uwe_krish_theme', isDark ? 'dark' : 'light');
+                } catch (e) {}
+            }
+
+            (function initTheme() {
+                let savedTheme = 'light'; 
+                try {
+                    const stored = localStorage.getItem('uwe_krish_theme');
+                    if (stored === 'dark' || stored === 'light') {
+                        savedTheme = stored;
+                    }
+                } catch (e) {}
+                applyTheme(savedTheme);
+            })();
+
+            themeToggleBtn.addEventListener('click', () => {
+                const currentlyDark = document.documentElement.classList.contains('dark');
+                applyTheme(currentlyDark ? 'light' : 'dark');
+            });
+
+            
+            let currentUser = null;
+            let feedbacks = [];
+            let lastDataSignature = '';
+            let currentFilter = 'all';
+            let activeContentType = 'video'; 
+            let selectedVideoFile = null;
+            let selectedPostImageData = null;
+            let recordedVoiceData = null;
+            let isProcessingMedia = false;
+            let lastSubmitTime = 0;
+
+            let mediaRecorder = null;
+            let audioChunks = [];
+            let isRecording = false;
+            let recordingTimerInterval = null;
+            let recordingSeconds = 0;
+
+            const blobUrlCache = new Map();
+            const viewedInSession = new Set();
+            const openCommentSections = new Set();
+            const commentDrafts = new Map();
+
+           
+            const loginCard = document.getElementById('login-card');
+            const feedbackCard = document.getElementById('feedback-card');
+            const loginForm = document.getElementById('login-form');
+            const loginNameInput = document.getElementById('login-name');
+            const loginIhdInput = document.getElementById('login-ihd');
+            const navProfileBox = document.getElementById('nav-profile-box');
+            const navAvatar = document.getElementById('nav-avatar');
+            const navUserName = document.getElementById('nav-user-name');
+            const navUserIhd = document.getElementById('nav-user-ihd');
+            const logoutBtn = document.getElementById('logout-btn');
+            const navTotalCount = document.getElementById('nav-total-count');
+            const navAvgRating = document.getElementById('nav-avg-rating');
+
+            const typeTabBtns = document.querySelectorAll('.type-tab-btn');
+            const sectionVideoInput = document.getElementById('section-video-input');
+            const sectionPostInput = document.getElementById('section-post-input');
+            const sectionVoiceInput = document.getElementById('section-voice-input');
+            const messageFieldLabel = document.getElementById('message-field-label');
+            const submitBtnText = document.getElementById('submit-btn-text');
+
+            const form = document.getElementById('feedback-form');
+            const ratingInput = document.getElementById('feedback-rating');
+            const ratingLabel = document.getElementById('rating-label');
+            const starBtns = document.querySelectorAll('.star-btn');
+            const messageInput = document.getElementById('feedback-message');
+            const charCount = document.getElementById('char-count');
+
+        
+            const videoFileInput = document.getElementById('feedback-video-file');
+            const videoFileLabel = document.getElementById('video-file-label');
+            const videoUrlInput = document.getElementById('feedback-video-url');
+            const clearVideoBtn = document.getElementById('clear-video-btn');
+            const videoUploadProgressWrap = document.getElementById('video-upload-progress-wrap');
+            const videoUploadStatus = document.getElementById('video-upload-status');
+            const videoUploadPercent = document.getElementById('video-upload-percent');
+            const videoUploadBar = document.getElementById('video-upload-bar');
+
+           
+            const postImageInput = document.getElementById('post-image-file');
+            const postImgLabel = document.getElementById('post-img-label');
+            const clearPostImgBtn = document.getElementById('clear-post-img-btn');
+
+         
+            const micRecordBtn = document.getElementById('mic-record-btn');
+            const micRecordIcon = document.getElementById('mic-record-icon');
+            const micStatusText = document.getElementById('mic-status-text');
+            const micTimer = document.getElementById('mic-timer');
+            const voicePreviewBox = document.getElementById('voice-preview-box');
+            const voicePreviewAudio = document.getElementById('voice-preview-audio');
+            const clearVoiceBtn = document.getElementById('clear-voice-btn');
+
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const showingCount = document.getElementById('showing-count');
+            const feedbackList = document.getElementById('feedback-list');
+            const toastContainer = document.getElementById('toast-container');
+
+            const ratingDescriptions = {
+                1: '1.0 - වැඩිදියුණු විය යුතුයි',
+                2: '2.0 - සාමාන්‍යයි',
+                3: '3.0 - හොඳයි',
+                4: '4.0 - ඉතා හොඳයි',
+                5: '5.0 - ඉතා විශිෂ්ටයි!'
+            };
+
+           
+            document.addEventListener('contextmenu', (e) => {
+                if (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO' || e.target.closest('.protected-video-wrapper')) {
+                    e.preventDefault();
+                    showToast('ආරක්ෂක හේතූන් මත Media Download කිරීම අවහිර කර ඇත.', 'error');
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (
+                    (e.ctrlKey && (e.key === 's' || e.key === 'S' || e.key === 'u' || e.key === 'U')) ||
+                    e.key === 'F12' ||
+                    (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c'))
+                ) {
+                    e.preventDefault();
+                }
+            });
+
+            
+            function escapeHTML(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;')
+                    .replace(/`/g, '&#96;');
+            }
+
+            function sanitizeTextInput(str, maxLen = 400) {
+                if (typeof str !== 'string') return '';
+                return str.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+            }
+
+            function isValidSafeVideoSource(src) {
+                if (!src || typeof src !== 'string') return false;
+                if (src.startsWith('data:video/')) {
+                    return /^data:video\/(mp4|webm|ogg|quicktime);base64,[A-Za-z0-9+/=]+$/.test(src);
+                }
+                try {
+                    const parsed = new URL(src);
+                    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function isValidSafeAudioSource(src) {
+                if (!src || typeof src !== 'string') return false;
+                return /^data:audio\/[a-zA-Z0-9.+-]+(?:;codecs=[a-zA-Z0-9.-]+)?;base64,[A-Za-z0-9+/=]+$/.test(src);
+            }
+
+            function isValidSafeImageSource(src) {
+                if (!src || typeof src !== 'string') return false;
+                return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(src);
+            }
+
+         
+            function showToast(message, type = 'success') {
+                if (!toastContainer) return;
+                const toast = document.createElement('div');
+                const isSuccess = type === 'success';
+                toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl text-xs font-semibold shadow-2xl border backdrop-blur-xl transition-all duration-300 ${
+                    isSuccess
+                        ? 'bg-emerald-50/95 dark:bg-emerald-950/90 border-emerald-300 dark:border-emerald-500/40 text-emerald-900 dark:text-emerald-200'
+                        : 'bg-rose-50/95 dark:bg-rose-950/90 border-rose-300 dark:border-rose-500/40 text-rose-900 dark:text-rose-200'
+                }`;
+                toast.innerHTML = `
+                    <i class="fa-solid ${isSuccess ? 'fa-circle-check text-emerald-600 dark:text-emerald-400' : 'fa-circle-exclamation text-rose-600 dark:text-rose-400'} text-sm"></i>
+                    <span>${escapeHTML(message)}</span>
+                `;
+                toastContainer.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-x-4');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3500);
+            }
+
+         
+            function setContentTypeTab(type) {
+                activeContentType = type;
+                typeTabBtns.forEach(btn => {
+                    const isSelected = btn.dataset.typeTab === type;
+                    if (isSelected) {
+                        btn.classList.add('active', 'bg-gradient-to-r', 'from-violet-600', 'to-fuchsia-600', 'text-white', 'shadow-sm');
+                        btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-white/60', 'dark:hover:bg-slate-900');
+                    } else {
+                        btn.classList.remove('active', 'bg-gradient-to-r', 'from-violet-600', 'to-fuchsia-600', 'text-white', 'shadow-sm');
+                        btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-white/60', 'dark:hover:bg-slate-900');
+                    }
+                });
+
+                sectionVideoInput.classList.toggle('hidden', type !== 'video');
+                sectionPostInput.classList.toggle('hidden', type !== 'post');
+                sectionVoiceInput.classList.toggle('hidden', type !== 'voice');
+
+                if (type === 'video') {
+                    messageFieldLabel.innerHTML = 'Description / අදහස <span class="text-slate-400 dark:text-slate-500 font-normal lowercase">(Optional)</span>';
+                    messageInput.placeholder = 'Video එක ගැන විස්තරයක් ලියන්න (අවශ්‍ය නම් පමණක්)...';
+                    submitBtnText.textContent = 'Video පළ කරන්න';
+                } else if (type === 'post') {
+                    messageFieldLabel.innerHTML = 'Post අදහස (Post Content) *';
+                    messageInput.placeholder = 'ඔබේ Post එක මෙහි ලියන්න...';
+                    submitBtnText.textContent = 'Post පළ කරන්න';
+                } else if (type === 'voice') {
+                    messageFieldLabel.innerHTML = 'Voice Message විස්තරය <span class="text-slate-400 dark:text-slate-500 font-normal lowercase">(Optional)</span>';
+                    messageInput.placeholder = 'Voice Message එක ගැන කෙටි සටහනක් (අවශ්‍ය නම් පමණක්)...';
+                    submitBtnText.textContent = 'Voice Message පළ කරන්න';
+                }
+            }
+
+            typeTabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setContentTypeTab(btn.dataset.typeTab);
+                });
+            });
+
+            
+            function saveSessionProfile(userObj) {
+                try { localStorage.setItem('uwe_krish_profile', JSON.stringify(userObj)); } catch (e) {}
+                try { sessionStorage.setItem('uwe_krish_profile', JSON.stringify(userObj)); } catch (e) {}
+                try {
+                    const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(userObj)))));
+                    document.cookie = `uwe_krish_profile=${encoded}; max-age=${60 * 60 * 24 * 365}; path=/; SameSite=Strict`;
+                } catch (e) {}
+            }
+
+            function clearSessionProfile() {
+                try { localStorage.removeItem('uwe_krish_profile'); } catch (e) {}
+                try { sessionStorage.removeItem('uwe_krish_profile'); } catch (e) {}
+                try { document.cookie = 'uwe_krish_profile=; max-age=0; path=/; SameSite=Strict'; } catch (e) {}
+            }
+
+            function readSessionProfile() {
+                try {
+                    const rawLocal = localStorage.getItem('uwe_krish_profile');
+                    if (rawLocal) {
+                        const parsed = JSON.parse(rawLocal);
+                        if (parsed && parsed.name && parsed.ihdId) return parsed;
+                    }
+                } catch (e) {}
+
+                try {
+                    const rawSession = sessionStorage.getItem('uwe_krish_profile');
+                    if (rawSession) {
+                        const parsed = JSON.parse(rawSession);
+                        if (parsed && parsed.name && parsed.ihdId) return parsed;
+                    }
+                } catch (e) {}
+
+                try {
+                    const match = document.cookie.match(/(?:^|;\s*)uwe_krish_profile=([^;]*)/);
+                    if (match && match[1]) {
+                        const decoded = decodeURIComponent(escape(atob(decodeURIComponent(match[1]))));
+                        const parsed = JSON.parse(decoded);
+                        if (parsed && parsed.name && parsed.ihdId) return parsed;
+                    }
+                } catch (e) {}
+
                 return null;
             }
-            return null;
-        }
 
-        /**
-         * Renders video player and Male/Female category badge below the video
-         */
-        function renderVideoHTML(videoUrl, videoGender) {
-            const src = String(videoUrl || '').trim();
-            if (!src) return '';
-
-            const normalizedGender = videoGender === 'Female' ? 'Female' : 'Male';
-            const badgeStyle = normalizedGender === 'Female'
-                ? 'bg-pink-500/15 border-pink-500/35 text-pink-300'
-                : 'bg-sky-500/15 border-sky-500/35 text-sky-300';
-            const genderIcon = normalizedGender === 'Female'
-                ? '<i class="fa-solid fa-venus text-pink-400"></i>'
-                : '<i class="fa-solid fa-mars text-sky-400"></i>';
-
-            let playerHTML = '';
-            const ytId = getYouTubeId(src);
-
-            if (ytId) {
-                playerHTML = `
-                    <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-slate-800">
-                        <iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}"
-                            class="w-full h-full"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen loading="lazy"></iframe>
-                    </div>
-                `;
-            } else if (src.startsWith('data:video/') || src.startsWith('https://') || src.startsWith('http://')) {
-                playerHTML = `
-                    <div class="relative w-full rounded-2xl overflow-hidden bg-black border border-slate-800">
-                        <video src="${escapeHTML(src)}" controls playsinline preload="metadata"
-                            class="w-full max-h-[380px] object-contain bg-black"></video>
-                    </div>
-                `;
+            function checkSavedProfile() {
+                const saved = readSessionProfile();
+                if (saved) {
+                    currentUser = {
+                        name: sanitizeTextInput(saved.name, 50),
+                        ihdId: sanitizeTextInput(saved.ihdId, 30).toUpperCase()
+                    };
+                    saveSessionProfile(currentUser);
+                }
+                updateProfileUI();
             }
 
-            if (!playerHTML) return '';
+            function updateProfileUI() {
+                if (currentUser && currentUser.name && currentUser.ihdId) {
+                    loginCard.classList.add('hidden');
+                    feedbackCard.classList.remove('hidden');
+                    navProfileBox.classList.remove('hidden');
+                    navProfileBox.classList.add('flex');
+                    navAvatar.textContent = currentUser.name.charAt(0).toUpperCase();
+                    navUserName.textContent = currentUser.name;
+                    navUserIhd.textContent = currentUser.ihdId;
+                } else {
+                    loginCard.classList.remove('hidden');
+                    feedbackCard.classList.add('hidden');
+                    navProfileBox.classList.add('hidden');
+                    navProfileBox.classList.remove('flex');
+                }
+               
+                renderFeedbacks();
+            }
 
-            return `
-                <div class="mt-4 space-y-2">
-                    ${playerHTML}
-                    <div class="flex items-center justify-between pt-0.5">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border text-xs font-bold ${badgeStyle}">
-                            ${genderIcon}
-                            <span>Category: ${normalizedGender}</span>
-                        </span>
-                    </div>
-                </div>
-            `;
-        }
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = sanitizeTextInput(loginNameInput.value, 50);
+                const ihdId = sanitizeTextInput(loginIhdInput.value, 30).toUpperCase();
 
-        /**
-         * Compresses an uploaded image file into a small data URL for profile pictures
-         */
-        function compressImageFile(file, maxSize = 240, quality = 0.78) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let { width, height } = img;
-                        if (width > height && width > maxSize) {
-                            height = Math.round((height * maxSize) / width);
-                            width = maxSize;
-                        } else if (height >= width && height > maxSize) {
-                            width = Math.round((width * maxSize) / height);
-                            height = maxSize;
-                        }
-
-                        const canvas = document.createElement('canvas');
-                        canvas.width = Math.max(1, width);
-                        canvas.height = Math.max(1, height);
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        /**
-         * Reads a small video file into a data URL
-         */
-        function readVideoFile(file) {
-            return new Promise((resolve, reject) => {
-                const maxBytes = 8 * 1024 * 1024; // 8 MB limit for Realtime Database stability
-                if (file.size > maxBytes) {
-                    reject(new Error('Video file must be under 8 MB or use a Video URL.'));
+                if (!name || !ihdId) {
+                    showToast('කරුණාකර නම සහ Your IHD ID ඇතුළත් කරන්න.', 'error');
                     return;
                 }
+                if (!/^[A-Z0-9\-_]+$/.test(ihdId)) {
+                    showToast('IHD ID සඳහා අකුරු සහ ඉලක්කම් පමණක් භාවිතා කරන්න.', 'error');
+                    return;
+                }
+
+                currentUser = { name, ihdId };
+                saveSessionProfile(currentUser);
+                updateProfileUI();
+                showToast(`ආයුබෝවන් ${name}! දැන් ඔබට සියලුම Videos, Posts සහ Voice Messages බැලිය හැක.`, 'success');
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                currentUser = null;
+                clearSessionProfile();
+                loginForm.reset();
+                updateProfileUI();
+                showToast('ඔබ Profile එකෙන් ඉවත් විය.', 'success');
+            });
+
+           
+            function updateStarsVisual(val) {
+                starBtns.forEach(btn => {
+                    const btnVal = parseInt(btn.dataset.val, 10);
+                    if (btnVal <= val) {
+                        btn.classList.remove('text-slate-300', 'dark:text-slate-700');
+                        btn.classList.add('text-amber-400');
+                    } else {
+                        btn.classList.remove('text-amber-400');
+                        btn.classList.add('text-slate-300', 'dark:text-slate-700');
+                    }
+                });
+            }
+
+            starBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = parseInt(btn.dataset.val, 10);
+                    if (val >= 1 && val <= 5) {
+                        ratingInput.value = val;
+                        ratingLabel.textContent = ratingDescriptions[val];
+                        updateStarsVisual(val);
+                    }
+                });
+            });
+
+            messageInput.addEventListener('input', () => {
+                charCount.textContent = `${messageInput.value.length} / 400`;
+            });
+
+           
+            function updateVideoSectionUI() {
+                const hasFile = videoFileInput.files && videoFileInput.files.length > 0;
+                const hasUrl = videoUrlInput.value.trim().length > 0;
+                clearVideoBtn.classList.toggle('hidden', !(hasFile || hasUrl));
+            }
+
+            videoFileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
+                    if (!allowedTypes.includes(file.type)) {
+                        showToast('අවසර ඇත්තේ MP4, WebM, OGG හෝ MOV Videos පමණි.', 'error');
+                        videoFileInput.value = '';
+                        return;
+                    }
+                    if (file.size > MAX_VIDEO_SIZE_BYTES) {
+                        showToast('කරුණාකර 1GB ට අඩු Video එකක් තෝරන්න.', 'error');
+                        videoFileInput.value = '';
+                        videoFileLabel.textContent = 'Device එකෙන් Video එකක් තෝරන්න (Max 1GB)';
+                        selectedVideoFile = null;
+                        updateVideoSectionUI();
+                        return;
+                    }
+                    selectedVideoFile = file;
+                    videoUrlInput.value = '';
+                    const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+                    const shortName = file.name.length > 22 ? file.name.substring(0, 19) + '...' : file.name;
+                    videoFileLabel.textContent = `${shortName} (${sizeMB} MB)`;
+                    updateVideoSectionUI();
+                } else {
+                    videoFileLabel.textContent = 'Device එකෙන් Video එකක් තෝරන්න (Max 1GB)';
+                    selectedVideoFile = null;
+                    updateVideoSectionUI();
+                }
+            });
+
+            videoUrlInput.addEventListener('input', () => {
+                if (videoUrlInput.value.trim().length > 0) {
+                    videoFileInput.value = '';
+                    videoFileLabel.textContent = 'Device එකෙන් Video එකක් තෝරන්න (Max 1GB)';
+                    selectedVideoFile = null;
+                }
+                updateVideoSectionUI();
+            });
+
+            clearVideoBtn.addEventListener('click', () => {
+                videoFileInput.value = '';
+                videoUrlInput.value = '';
+                videoFileLabel.textContent = 'Device එකෙන් Video එකක් තෝරන්න (Max 1GB)';
+                selectedVideoFile = null;
+                isProcessingMedia = false;
+                videoUploadProgressWrap.classList.add('hidden');
+                videoUploadBar.style.width = '0%';
+                updateVideoSectionUI();
+            });
+
+            
+            function uploadVideoToCloudStorage(file) {
+                return new Promise((resolve, reject) => {
+                    if (!firebaseStorage) {
+                        reject(new Error('Firebase Storage සක්‍රීය කර නොමැත.'));
+                        return;
+                    }
+                    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                    const storagePath = `uwe_videos/${Date.now()}_${safeName}`;
+                    const storageRef = firebaseStorage.ref().child(storagePath);
+                    const uploadTask = storageRef.put(file, { contentType: file.type });
+
+                    videoUploadProgressWrap.classList.remove('hidden');
+                    videoUploadStatus.textContent = 'Cloud Storage වෙත Upload වෙමින් පවතී...';
+                    videoUploadPercent.textContent = '0%';
+                    videoUploadBar.style.width = '0%';
+
+                    uploadTask.on(
+                        'state_changed',
+                        (snapshot) => {
+                            const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+                            videoUploadPercent.textContent = `${pct}%`;
+                            videoUploadBar.style.width = `${pct}%`;
+                        },
+                        (error) => {
+                            videoUploadProgressWrap.classList.add('hidden');
+                            reject(error);
+                        },
+                        async () => {
+                            try {
+                                const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+                                videoUploadStatus.textContent = 'Upload සම්පූර්ණයි!';
+                                resolve(downloadURL);
+                            } catch (err) {
+                                reject(err);
+                            }
+                        }
+                    );
+                });
+            }
+
+            postImageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) {
+                    selectedPostImageData = null;
+                    postImgLabel.textContent = 'ඡායාරූපයක් එක් කරන්න (Max 3MB - Optional)';
+                    clearPostImgBtn.classList.add('hidden');
+                    return;
+                }
+                const allowedImg = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+                if (!allowedImg.includes(file.type)) {
+                    showToast('අවසර ඇත්තේ PNG, JPG, WEBP හෝ GIF ඡායාරූප පමණි.', 'error');
+                    postImageInput.value = '';
+                    return;
+                }
+                if (file.size > 3 * 1024 * 1024) {
+                    showToast('කරුණාකර 3MB ට අඩු ඡායාරූපයක් තෝරන්න.', 'error');
+                    postImageInput.value = '';
+                    return;
+                }
+                isProcessingMedia = true;
+                postImgLabel.textContent = 'ඡායාරූපය සකසමින් පවතී...';
                 const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = reject;
+                reader.onload = function(evt) {
+                    selectedPostImageData = evt.target.result;
+                    isProcessingMedia = false;
+                    postImgLabel.textContent = file.name.length > 25 ? file.name.substring(0, 22) + '...' : file.name;
+                    clearPostImgBtn.classList.remove('hidden');
+                };
+                reader.onerror = function() {
+                    isProcessingMedia = false;
+                    selectedPostImageData = null;
+                    postImgLabel.textContent = 'ඡායාරූපයක් එක් කරන්න (Max 3MB - Optional)';
+                    showToast('ඡායාරූපය කියවීමට නොහැකි විය.', 'error');
+                };
                 reader.readAsDataURL(file);
             });
-        }
 
-        /**
-         * Saves session across localStorage, sessionStorage, and cookie
-         */
-        function saveSession(userObj) {
-            const payload = JSON.stringify(userObj);
-            try { localStorage.setItem(SESSION_STORAGE_KEY, payload); } catch (_) {}
-            try { sessionStorage.setItem(SESSION_STORAGE_KEY, payload); } catch (_) {}
-            try {
-                const encoded = encodeURIComponent(payload);
-                document.cookie = `${SESSION_COOKIE_NAME}=${encoded}; max-age=2592000; path=/; SameSite=Lax`;
-            } catch (_) {}
-        }
+            clearPostImgBtn.addEventListener('click', () => {
+                postImageInput.value = '';
+                selectedPostImageData = null;
+                postImgLabel.textContent = 'ඡායාරූපයක් එක් කරන්න (Max 3MB - Optional)';
+                clearPostImgBtn.classList.add('hidden');
+            });
 
-        /**
-         * Loads saved session if present
-         */
-        function loadSession() {
-            try {
-                const fromLocal = localStorage.getItem(SESSION_STORAGE_KEY);
-                if (fromLocal) return JSON.parse(fromLocal);
-            } catch (_) {}
+          
+            function formatDurationSec(sec) {
+                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                const s = String(sec % 60).padStart(2, '0');
+                return `${m}:${s}`;
+            }
 
-            try {
-                const fromSession = sessionStorage.getItem(SESSION_STORAGE_KEY);
-                if (fromSession) return JSON.parse(fromSession);
-            } catch (_) {}
+            function stopRecordingCleanup() {
+                isRecording = false;
+                clearInterval(recordingTimerInterval);
+                micRecordBtn.classList.remove('animate-pulse', 'ring-4', 'ring-rose-500/40');
+                micRecordIcon.className = 'fa-solid fa-microphone';
+            }
 
-            try {
-                const cookies = document.cookie ? document.cookie.split('; ') : [];
-                for (const c of cookies) {
-                    const [k, v] = c.split('=');
-                    if (k === SESSION_COOKIE_NAME && v) {
-                        return JSON.parse(decodeURIComponent(v));
+            micRecordBtn.addEventListener('click', async () => {
+                if (!isRecording) {
+                   
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        showToast('ඔබේ Browser එක Mic Recording සඳහා සහය නොදක්වයි.', 'error');
+                        return;
                     }
-                }
-            } catch (_) {}
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        audioChunks = [];
+                        mediaRecorder = new MediaRecorder(stream);
 
-            return null;
-        }
+                        mediaRecorder.ondataavailable = (event) => {
+                            if (event.data && event.data.size > 0) {
+                                audioChunks.push(event.data);
+                            }
+                        };
 
-        /**
-         * Clears saved session on logout
-         */
-        function clearSession() {
-            try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
-            try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
-            try {
-                document.cookie = `${SESSION_COOKIE_NAME}=; max-age=0; path=/; SameSite=Lax`;
-            } catch (_) {}
-        }
+                        mediaRecorder.onstop = () => {
+                            stream.getTracks().forEach(track => track.stop());
+                            const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                            if (audioBlob.size > 4 * 1024 * 1024) {
+                                showToast('Voice Message එක ඉතා දිග වැඩියි. කරුණාකර කෙටි Voice Cut එකක් record කරන්න.', 'error');
+                                return;
+                            }
+                            isProcessingMedia = true;
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                                recordedVoiceData = reader.result;
+                                isProcessingMedia = false;
+                                voicePreviewAudio.src = URL.createObjectURL(audioBlob);
+                                voicePreviewBox.classList.remove('hidden');
+                                clearVoiceBtn.classList.remove('hidden');
+                                micStatusText.textContent = 'නැවත Record කිරීමට Mic එක ඔබන්න';
+                            };
+                            reader.readAsDataURL(audioBlob);
+                        };
 
-        /**
-         * Updates UI views based on currentUser state
-         */
-        function applyAuthView() {
-            if (currentUser && currentUser.name && currentUser.ihdId) {
-                loginView.classList.add('hidden');
-                portalView.classList.remove('hidden');
-                navUserPill.classList.remove('hidden');
-                navUserPill.classList.add('flex');
+                        mediaRecorder.start();
+                        isRecording = true;
+                        recordingSeconds = 0;
+                        micTimer.textContent = '00:00 / 02:00';
+                        micTimer.classList.remove('hidden');
+                        micRecordBtn.classList.add('animate-pulse', 'ring-4', 'ring-rose-500/40');
+                        micRecordIcon.className = 'fa-solid fa-stop';
+                        micStatusText.textContent = 'Recording වෙමින් පවතී... නතර කිරීමට Stop ඔබන්න';
 
-                navUserName.textContent = currentUser.name;
-                navUserIhd.textContent = currentUser.ihdId;
-                navAvatar.innerHTML = renderAvatarHTML(currentUser.name, currentUser.photoUrl, 'text-xs');
-
-                formUserName.textContent = currentUser.name;
-                formUserIhd.textContent = currentUser.ihdId;
-                formAvatar.innerHTML = renderAvatarHTML(currentUser.name, currentUser.photoUrl, 'text-sm');
-            } else {
-                portalView.classList.add('hidden');
-                loginView.classList.remove('hidden');
-                navUserPill.classList.add('hidden');
-                navUserPill.classList.remove('flex');
-            }
-        }
-
-        /**
-         * Updates login avatar preview
-         */
-        function updateLoginAvatarPreview() {
-            const nameVal = loginNameInput.value.trim() || 'User';
-            const urlVal = loginPhotoUrl.value.trim();
-            const chosenPhoto = pendingAvatarDataUrl || urlVal;
-
-            if (chosenPhoto) {
-                clearAvatarBtn.classList.remove('hidden');
-            } else {
-                clearAvatarBtn.classList.add('hidden');
-            }
-
-            loginAvatarPreview.innerHTML = renderAvatarHTML(nameVal, chosenPhoto, 'text-base');
-        }
-
-        loginPhotoFile.addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-                pendingAvatarDataUrl = await compressImageFile(file);
-                loginPhotoUrl.value = '';
-                updateLoginAvatarPreview();
-                showToast('Profile photo selected!', 'success');
-            } catch (_) {
-                showToast('Could not read image file.', 'error');
-            }
-        });
-
-        loginPhotoUrl.addEventListener('input', () => {
-            if (loginPhotoUrl.value.trim()) {
-                pendingAvatarDataUrl = '';
-            }
-            updateLoginAvatarPreview();
-        });
-
-        loginNameInput.addEventListener('input', updateLoginAvatarPreview);
-
-        clearAvatarBtn.addEventListener('click', () => {
-            pendingAvatarDataUrl = '';
-            loginPhotoFile.value = '';
-            loginPhotoUrl.value = '';
-            updateLoginAvatarPreview();
-        });
-
-        // Handle Profile Login
-        loginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = loginNameInput.value.trim();
-            const ihdId = loginIhdInput.value.trim().toUpperCase();
-            const photoUrl = (pendingAvatarDataUrl || loginPhotoUrl.value.trim() || '').trim();
-
-            if (!name || !ihdId) {
-                showToast('Please enter both Name and Your IHD ID.', 'error');
-                return;
-            }
-
-            currentUser = { name, ihdId, photoUrl };
-            saveSession(currentUser);
-            applyAuthView();
-            showToast(`Welcome, ${name}!`, 'success');
-        });
-
-        // Handle Logout
-        logoutBtn.addEventListener('click', () => {
-            currentUser = null;
-            clearSession();
-            applyAuthView();
-            showToast('Logged out successfully.', 'info');
-        });
-
-        // Star rating buttons
-        function setRating(val) {
-            const num = Math.min(5, Math.max(1, Number(val) || 5));
-            ratingInput.value = String(num);
-            ratingLabel.textContent = ratingDescriptions[num] || `${num}/5`;
-            starBtns.forEach((btn) => {
-                const btnVal = Number(btn.dataset.rating);
-                if (btnVal <= num) {
-                    btn.classList.remove('text-slate-600');
-                    btn.classList.add('text-amber-400');
+                        recordingTimerInterval = setInterval(() => {
+                            recordingSeconds++;
+                            micTimer.textContent = `${formatDurationSec(recordingSeconds)} / 02:00`;
+                            if (recordingSeconds >= 120 && mediaRecorder && mediaRecorder.state === 'recording') {
+                                mediaRecorder.stop();
+                                stopRecordingCleanup();
+                            }
+                        }, 1000);
+                    } catch (err) {
+                        showToast('Mic එකට අවසර (Microphone Permission) ලබා දෙන්න.', 'error');
+                    }
                 } else {
-                    btn.classList.remove('text-amber-400');
-                    btn.classList.add('text-slate-600');
+                    // Stop recording
+                    if (mediaRecorder && mediaRecorder.state === 'recording') {
+                        mediaRecorder.stop();
+                    }
+                    stopRecordingCleanup();
                 }
             });
-        }
 
-        starBtns.forEach((btn) => {
-            btn.addEventListener('click', () => setRating(btn.dataset.rating));
-        });
+            clearVoiceBtn.addEventListener('click', () => {
+                if (isRecording && mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                }
+                stopRecordingCleanup();
+                recordedVoiceData = null;
+                voicePreviewAudio.src = '';
+                voicePreviewBox.classList.add('hidden');
+                clearVoiceBtn.classList.add('hidden');
+                micTimer.classList.add('hidden');
+                micStatusText.textContent = 'Voice Cut එකක් Record කිරීමට Mic එක ඔබන්න';
+            });
 
-        // Character counter
-        messageInput.addEventListener('input', () => {
-            charCount.textContent = `${messageInput.value.length} / 300`;
-        });
-
-        // Video gender visibility helper
-        function syncVideoGenderVisibility() {
-            const hasVideo = Boolean(pendingVideoDataUrl || videoUrlInput.value.trim());
-            if (hasVideo) {
-                videoGenderBox.classList.remove('hidden');
-                clearVideoBtn.classList.remove('hidden');
-            } else {
-                videoGenderBox.classList.add('hidden');
-                clearVideoBtn.classList.add('hidden');
-                document.querySelectorAll('input[name="video-gender"]').forEach((r) => {
-                    r.checked = false;
+          
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => {
+                        b.classList.remove('active', 'bg-violet-600', 'text-white');
+                        b.classList.add('bg-slate-100', 'dark:bg-slate-800/80', 'text-slate-700', 'dark:text-slate-300');
+                    });
+                    btn.classList.add('active', 'bg-violet-600', 'text-white');
+                    btn.classList.remove('bg-slate-100', 'dark:bg-slate-800/80', 'text-slate-700', 'dark:text-slate-300');
+                    currentFilter = btn.dataset.filter;
+                    renderFeedbacks();
                 });
-            }
-        }
-
-        videoFileInput.addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-                pendingVideoDataUrl = await readVideoFile(file);
-                videoUrlInput.value = '';
-                videoFileLabel.textContent = file.name.slice(0, 22);
-                syncVideoGenderVisibility();
-                showToast('Video file attached. Please select Male or Female.', 'info');
-            } catch (err) {
-                videoFileInput.value = '';
-                showToast(err.message || 'Video file error.', 'error');
-            }
-        });
-
-        videoUrlInput.addEventListener('input', () => {
-            if (videoUrlInput.value.trim()) {
-                pendingVideoDataUrl = '';
-                videoFileInput.value = '';
-                videoFileLabel.textContent = 'Choose Video File';
-            }
-            syncVideoGenderVisibility();
-        });
-
-        clearVideoBtn.addEventListener('click', () => {
-            pendingVideoDataUrl = '';
-            videoFileInput.value = '';
-            videoUrlInput.value = '';
-            videoFileLabel.textContent = 'Choose Video File';
-            syncVideoGenderVisibility();
-        });
-
-        // Filter buttons
-        filterBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                activeFilter = btn.dataset.filter || 'all';
-                filterBtns.forEach((b) => {
-                    const isActive = b.dataset.filter === activeFilter;
-                    b.classList.toggle('active', isActive);
-                    b.classList.toggle('bg-violet-600', isActive);
-                    b.classList.toggle('text-white', isActive);
-                    b.classList.toggle('shadow-md', isActive);
-                    b.classList.toggle('shadow-violet-600/20', isActive);
-                    b.classList.toggle('bg-slate-900', !isActive);
-                    b.classList.toggle('text-slate-300', !isActive);
-                    b.classList.toggle('border', !isActive);
-                    b.classList.toggle('border-slate-700/70', !isActive);
-                });
-                renderList();
-            });
-        });
-
-        /**
-         * Updates header stats and renders filtered feedback/video cards
-         */
-        function renderList() {
-            navTotalCount.textContent = String(allItems.length);
-
-            if (allItems.length > 0) {
-                const sum = allItems.reduce((acc, item) => acc + (Number(item.rating) || 5), 0);
-                navAvgRating.textContent = (sum / allItems.length).toFixed(1);
-            } else {
-                navAvgRating.textContent = '0.0';
-            }
-
-            const filtered = allItems.filter((item) => {
-                if (activeFilter === 'all') return true;
-                return Boolean(item.videoUrl) && item.videoGender === activeFilter;
             });
 
-            showingCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+           
+            async function loadFromRealtimeDB(forceRender = false) {
+                try {
+                    const response = await fetch(RTDB_URL, { cache: 'no-store' });
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    let loadedList = [];
+                    if (data && typeof data === 'object') {
+                        loadedList = Object.entries(data)
+                            .filter(([, val]) => val && typeof val === 'object' && val.name)
+                            .map(([key, val]) => {
+                                const validVideo = isValidSafeVideoSource(val.videoUrl) ? val.videoUrl : null;
+                                const validVoice = isValidSafeAudioSource(val.voiceUrl) ? val.voiceUrl : null;
+                                const validImage = isValidSafeImageSource(val.postImageUrl) ? val.postImageUrl : null;
+                                const inferredType = val.postType
+                                    ? val.postType
+                                    : (validVoice ? 'voice' : (validVideo ? 'video' : 'post'));
+                                const resolvedCategory = val.category || val.videoGender || null;
 
-            if (!filtered.length) {
-                const emptyText = activeFilter === 'all'
-                    ? 'No feedbacks yet. Be the first to post!'
-                    : `No ${activeFilter} videos posted yet.`;
-                feedbackList.innerHTML = `
-                    <div class="glass-card rounded-3xl p-8 text-center text-slate-400 text-sm">
-                        <i class="fa-solid fa-inbox text-2xl text-slate-600 mb-2"></i>
-                        <p>${escapeHTML(emptyText)}</p>
-                    </div>
-                `;
-                return;
+                                return {
+                                    docId: key,
+                                    postType: inferredType,
+                                    name: sanitizeTextInput(val.name, 50),
+                                    ihdId: sanitizeTextInput(val.ihdId, 30),
+                                    rating: Math.min(5, Math.max(1, Number(val.rating) || 5)),
+                                    message: sanitizeTextInput(val.message || '', 400),
+                                    videoUrl: validVideo,
+                                    postImageUrl: validImage,
+                                    voiceUrl: validVoice,
+                                    category: resolvedCategory === 'Male' || resolvedCategory === 'Female' ? resolvedCategory : null,
+                                    createdAt: Number(val.createdAt) || Date.now(),
+                                    views: Math.max(0, Number(val.views) || 0),
+                                    likedBy: Array.isArray(val.likedBy) ? val.likedBy : [],
+                                    comments: Array.isArray(val.comments)
+                                        ? val.comments
+                                            .filter(c => c && typeof c === 'object' && c.text)
+                                            .map(c => ({
+                                                name: sanitizeTextInput(c.name || 'User', 50),
+                                                ihdId: sanitizeTextInput(c.ihdId || 'IHD', 30),
+                                                text: sanitizeTextInput(c.text, 200),
+                                                createdAt: Number(c.createdAt) || Date.now()
+                                            }))
+                                        : []
+                                };
+                            });
+                        loadedList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    }
+
+                    const newSignature = loadedList
+                        .map(item => `${item.docId}:${item.views}:${item.likedBy.length}:${item.comments.length}:${item.createdAt}`)
+                        .join('|');
+
+                    const isAnyMediaPlaying =
+                        Array.from(document.querySelectorAll('video')).some(v => !v.paused && !v.ended) ||
+                        Array.from(document.querySelectorAll('audio')).some(a => !a.paused && !a.ended);
+                    const isTypingComment = document.activeElement && document.activeElement.classList.contains('comment-input');
+
+                    if (forceRender || newSignature !== lastDataSignature) {
+                        feedbacks = loadedList;
+                        lastDataSignature = newSignature;
+                        updateStats();
+
+                        if ((!isAnyMediaPlaying && !isTypingComment) || forceRender) {
+                            renderFeedbacks();
+                        }
+                    }
+                } catch (err) {
+                    if (feedbacks.length === 0) renderFeedbacks();
+                }
             }
 
-            feedbackList.innerHTML = '';
+         
+            async function registerView(docId) {
+                if (!docId || !currentUser || viewedInSession.has(docId)) return;
+                viewedInSession.add(docId);
 
-            filtered.forEach((item) => {
-                const ratingNum = Math.min(5, Math.max(1, Number(item.rating) || 5));
-                let starsHTML = '';
-                for (let i = 1; i <= 5; i++) {
-                    starsHTML += `<i class="fa-solid fa-star text-xs ${i <= ratingNum ? 'text-amber-400' : 'text-slate-700'}"></i>`;
+                const item = feedbacks.find(f => f.docId === docId);
+                if (!item) return;
+
+                item.views = (Number(item.views) || 0) + 1;
+                const viewCounterEl = document.querySelector(`[data-view-count="${CSS.escape(docId)}"]`);
+                if (viewCounterEl) {
+                    viewCounterEl.textContent = item.views;
                 }
 
-                const card = document.createElement('article');
-                card.className = 'glass-card rounded-3xl p-5 sm:p-6 shadow-lg animate-fade-in';
-                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600/30 to-fuchsia-600/30 border border-violet-500/30 flex items-center justify-center font-bold text-sm text-violet-200 overflow-hidden shrink-0">
-                                ${renderAvatarHTML(item.name || 'User', item.photoUrl, 'text-sm')}
+                lastDataSignature = feedbacks
+                    .map(f => `${f.docId}:${f.views || 0}:${(f.likedBy || []).length}:${(f.comments || []).length}:${f.createdAt}`)
+                    .join('|');
+
+                try {
+                    const safeDocId = encodeURIComponent(docId);
+                    await fetch(`https://krrish-92819-default-rtdb.firebaseio.com/uwe_feedbacks/${safeDocId}.json`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ views: item.views })
+                    });
+                } catch (e) {}
+            }
+
+            
+            function updateStats() {
+                navTotalCount.textContent = feedbacks.length;
+                if (feedbacks.length === 0) {
+                    navAvgRating.textContent = '0.0 ★';
+                    return;
+                }
+                const sum = feedbacks.reduce((acc, item) => acc + (Number(item.rating) || 5), 0);
+                const avg = (sum / feedbacks.length).toFixed(1);
+                navAvgRating.textContent = `${avg} ★`;
+            }
+
+        
+            function getYouTubeEmbedUrl(url) {
+                try {
+                    const parsed = new URL(url);
+                    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+                    if (host === 'youtu.be') {
+                        const id = parsed.pathname.split('/').filter(Boolean)[0];
+                        return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1` : null;
+                    }
+                    if (host === 'youtube.com' || host === 'm.youtube.com') {
+                        if (parsed.pathname === '/watch') {
+                            const id = parsed.searchParams.get('v');
+                            return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1` : null;
+                        }
+                        if (parsed.pathname.startsWith('/embed/') || parsed.pathname.startsWith('/shorts/')) {
+                            const parts = parsed.pathname.split('/').filter(Boolean);
+                            const id = parts[1];
+                            return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1` : null;
+                        }
+                    }
+                } catch (e) {
+                    return null;
+                }
+                return null;
+            }
+
+         
+            function getPlayableMediaSrc(docId, rawSrc) {
+                if (!rawSrc) return '';
+                if (!rawSrc.startsWith('data:')) return rawSrc;
+
+                const cacheKey = docId || rawSrc.slice(0, 64);
+                if (blobUrlCache.has(cacheKey)) {
+                    return blobUrlCache.get(cacheKey);
+                }
+
+                try {
+                    const parts = rawSrc.split(',');
+                    const mimeMatch = parts[0].match(/:(.*?);/);
+                    const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+                    const byteString = atob(parts[1]);
+                    const ab = new ArrayBuffer(byteString.length);
+                    const ia = new Uint8Array(ab);
+                    for (let i = 0; i < byteString.length; i++) {
+                        ia[i] = byteString.charCodeAt(i);
+                    }
+                    const blob = new Blob([ab], { type: mime });
+                    const blobUrl = URL.createObjectURL(blob);
+                    blobUrlCache.set(cacheKey, blobUrl);
+                    return blobUrl;
+                } catch (e) {
+                    return rawSrc;
+                }
+            }
+
+         
+            function renderCategoryAndTypeBadges(category, postType) {
+                const normalizedCat = category === 'Male' || category === 'Female' ? category : null;
+                const catBadge =
+                    normalizedCat === 'Male'
+                        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/10 dark:bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-xs font-semibold"><i class="fa-solid fa-mars text-blue-500 dark:text-blue-400"></i> Category: Male</span>`
+                        : normalizedCat === 'Female'
+                        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pink-500/10 dark:bg-pink-500/15 border border-pink-500/30 text-pink-700 dark:text-pink-300 text-xs font-semibold"><i class="fa-solid fa-venus text-pink-500 dark:text-pink-400"></i> Category: Female</span>`
+                        : '';
+
+                const typeBadge =
+                    postType === 'voice'
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-300 text-[11px] font-semibold"><i class="fa-solid fa-microphone"></i> Voice</span>`
+                        : postType === 'post'
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] font-semibold"><i class="fa-solid fa-pen-to-square"></i> Post</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-fuchsia-500/10 border border-fuchsia-500/25 text-fuchsia-700 dark:text-fuchsia-300 text-[11px] font-semibold"><i class="fa-solid fa-video"></i> Video</span>`;
+
+                return { catBadge, typeBadge };
+            }
+
+          
+            function renderMediaHTML(item) {
+                const { catBadge } = renderCategoryAndTypeBadges(item.category, item.postType);
+                let mediaBlock = '';
+
+                if (item.videoUrl && isValidSafeVideoSource(item.videoUrl)) {
+                    const embedUrl = !item.videoUrl.startsWith('data:video/') ? getYouTubeEmbedUrl(item.videoUrl) : null;
+                    if (embedUrl) {
+                        mediaBlock = `
+                            <div data-media-doc="${escapeHTML(item.docId)}" class="protected-video-wrapper aspect-video w-full rounded-2xl overflow-hidden bg-black border border-slate-200 dark:border-slate-800" oncontextmenu="return false;">
+                                <iframe src="${escapeHTML(embedUrl)}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                             </div>
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h4 translate="no" class="font-bold text-sm text-white truncate">${escapeHTML(item.name || 'User')}</h4>
-                                    <span translate="no" class="px-2 py-0.5 rounded-md bg-violet-500/15 border border-violet-500/30 text-violet-300 font-mono text-[11px] font-semibold">
-                                        ${escapeHTML(item.ihdId || 'IHD')}
-                                    </span>
-                                </div>
-                                <span class="text-[11px] text-slate-500">${formatTime(item.createdAt)}</span>
+                        `;
+                    } else {
+                        const playableSrc = escapeHTML(getPlayableMediaSrc(item.docId + '_vid', item.videoUrl));
+                        mediaBlock = `
+                            <div data-media-doc="${escapeHTML(item.docId)}" class="protected-video-wrapper relative rounded-2xl overflow-hidden bg-black border border-slate-200 dark:border-slate-800" oncontextmenu="return false;">
+                                <video data-media-id="${escapeHTML(item.docId)}" src="${playableSrc}" controls playsinline preload="auto" controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false;" class="w-full max-h-96 rounded-2xl bg-black object-contain">
+                                    Your browser does not support video playback.
+                                </video>
                             </div>
+                        `;
+                    }
+                } else if (item.voiceUrl && isValidSafeAudioSource(item.voiceUrl)) {
+                    const playableAudioSrc = escapeHTML(getPlayableMediaSrc(item.docId + '_aud', item.voiceUrl));
+                    mediaBlock = `
+                        <div data-media-doc="${escapeHTML(item.docId)}" class="protected-video-wrapper p-3.5 rounded-2xl bg-gradient-to-r from-rose-500/10 via-violet-500/10 to-fuchsia-500/10 border border-rose-500/25 flex flex-col gap-2" oncontextmenu="return false;">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-300">
+                                <span class="w-7 h-7 rounded-full bg-rose-500/20 flex items-center justify-center"><i class="fa-solid fa-microphone-lines"></i></span>
+                                <span>Voice Message</span>
+                            </div>
+                            <audio data-media-id="${escapeHTML(item.docId)}" src="${playableAudioSrc}" controls controlsList="nodownload" oncontextmenu="return false;" class="w-full h-10 rounded-xl"></audio>
                         </div>
-                        <div class="flex items-center gap-1 bg-slate-950/70 border border-slate-800 px-2.5 py-1 rounded-xl shrink-0">
-                            ${starsHTML}
-                        </div>
-                    </div>
-
-                    <p translate="no" class="text-slate-300 text-sm leading-relaxed mt-4 whitespace-pre-line break-words">${escapeHTML(item.message)}</p>
-
-                    ${renderVideoHTML(item.videoUrl, item.videoGender)}
-                `;
-                feedbackList.appendChild(card);
-            });
-        }
-
-        /**
-         * Fetches latest feedbacks and videos from Firebase Realtime Database
-         */
-        async function fetchFeedbacks(showErrorToast = false) {
-            try {
-                const res = await fetch(`${DB_FEEDBACKS_URL}?_t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
-                }
-                const data = await res.json();
-                if (!data || typeof data !== 'object') {
-                    allItems = [];
-                } else {
-                    allItems = Object.entries(data)
-                        .map(([id, val]) => ({ id, ...(val || {}) }))
-                        .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-                }
-                renderList();
-            } catch (_) {
-                if (showErrorToast) {
-                    showToast('Could not load data from database. Check Firebase Rules.', 'error');
-                }
-                if (!allItems.length) {
-                    feedbackList.innerHTML = `
-                        <div class="glass-card rounded-3xl p-8 text-center text-slate-400 text-sm">
-                            <p>Unable to connect to Realtime Database right now.</p>
+                    `;
+                } else if (item.postImageUrl && isValidSafeImageSource(item.postImageUrl)) {
+                    mediaBlock = `
+                        <div class="protected-video-wrapper rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950" oncontextmenu="return false;">
+                            <img src="${escapeHTML(item.postImageUrl)}" alt="Post Attachment" class="w-full max-h-96 object-contain mx-auto">
                         </div>
                     `;
                 }
-            }
-        }
 
-        // Submit new feedback / video to Firebase Realtime Database
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
+                if (!mediaBlock && !catBadge) return '';
 
-            if (!currentUser || !currentUser.name || !currentUser.ihdId) {
-                showToast('Please log in first.', 'error');
-                applyAuthView();
-                return;
-            }
-
-            const message = messageInput.value;
-            if (!message.trim()) {
-                showToast('Please write your feedback message.', 'error');
-                return;
+                return `
+                    <div class="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-slate-800/70 space-y-2.5">
+                        ${mediaBlock}
+                        ${catBadge ? `
+                        <div class="flex items-center justify-between">
+                            ${catBadge}
+                            <span class="text-[11px] text-slate-500 flex items-center gap-1">
+                                <i class="fa-solid fa-shield-halved text-violet-600 dark:text-violet-400"></i> Protected
+                            </span>
+                        </div>` : ''}
+                    </div>
+                `;
             }
 
-            const videoUrl = (pendingVideoDataUrl || videoUrlInput.value.trim() || '').trim();
-            const selectedGenderEl = document.querySelector('input[name="video-gender"]:checked');
-            const videoGender = selectedGenderEl ? selectedGenderEl.value : '';
+           
+            function formatTime(timestamp) {
+                if (!timestamp) return 'Just now';
+                const numTs = Number(timestamp);
+                if (Number.isNaN(numTs)) return 'Just now';
 
-            if (videoUrl && !videoGender) {
-                showToast('Please select Male or Female before posting a video!', 'error');
-                return;
-            }
-
-            submitBtn.disabled = true;
-            const originalBtnHTML = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Publishing...</span>';
-
-            const payload = {
-                name: currentUser.name,
-                ihdId: currentUser.ihdId,
-                photoUrl: currentUser.photoUrl || '',
-                rating: Number(ratingInput.value) || 5,
-                message: message,
-                videoUrl: videoUrl,
-                videoGender: videoUrl ? videoGender : '',
-                createdAt: Date.now()
-            };
-
-            try {
-                const res = await fetch(DB_FEEDBACKS_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
+                const diff = Math.floor((Date.now() - numTs) / 1000);
+                if (diff < 60) return 'Just now';
+                if (diff < 3600) {
+                    const mins = Math.floor(diff / 60);
+                    return `${mins} ${mins === 1 ? 'min' : 'mins'} ago`;
+                }
+                if (diff < 86400) {
+                    const hours = Math.floor(diff / 3600);
+                    return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+                }
+                if (diff < 604800) {
+                    const days = Math.floor(diff / 86400);
+                    return `${days} ${days === 1 ? 'day' : 'days'} ago`;
                 }
 
-                // Reset form inputs
-                messageInput.value = '';
-                charCount.textContent = '0 / 300';
-                setRating(5);
-                pendingVideoDataUrl = '';
-                videoFileInput.value = '';
-                videoUrlInput.value = '';
-                videoFileLabel.textContent = 'Choose Video File';
-                syncVideoGenderVisibility();
-
-                showToast('Published to database!', 'success');
-                await fetchFeedbacks(false);
-            } catch (_) {
-                showToast('Failed to save to database. Please check Realtime Database Rules.', 'error');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnHTML;
+                return new Date(numTs).toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                });
             }
-        });
 
-        // Initialize app on load
-        window.addEventListener('DOMContentLoaded', () => {
-            setRating(5);
-            currentUser = loadSession();
-            applyAuthView();
-            fetchFeedbacks(false);
-            setInterval(() => fetchFeedbacks(false), 6000);
-        });
+            
+            function buildCommentsListHTML(comments) {
+                if (!comments || comments.length === 0) {
+                    return `<p class="text-xs text-slate-500 text-center py-2">තවමත් Comments නොමැත. පළමු Comment එක ඔබ එක් කරන්න!</p>`;
+                }
+                return comments.map(c => `
+                    <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-3 flex items-start gap-2.5">
+                        <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-violet-500/20 to-fuchsia-500/20 dark:from-violet-500/30 dark:to-fuchsia-500/30 border border-violet-500/30 flex items-center justify-center text-[11px] font-bold text-violet-700 dark:text-violet-200 shrink-0">
+                            ${escapeHTML((c.name || 'U').charAt(0).toUpperCase())}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 truncate">
+                                    <span class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHTML(c.name)}</span>
+                                    <span class="text-[10px] font-mono text-violet-700 dark:text-violet-300 bg-violet-500/10 px-1.5 py-0.5 rounded">${escapeHTML(c.ihdId)}</span>
+                                </div>
+                                <span class="text-[10px] text-slate-400 dark:text-slate-500 shrink-0">${formatTime(c.createdAt)}</span>
+                            </div>
+                            <p class="text-xs text-slate-700 dark:text-slate-300 mt-1 break-words whitespace-pre-line">${escapeHTML(c.text)}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+           
+            function renderFeedbacks() {
+            
+                if (!currentUser || !currentUser.name || !currentUser.ihdId) {
+                    showingCount.textContent = 'Locked';
+                    feedbackList.innerHTML = `
+                        <div class="bg-white/95 dark:bg-slate-900/75 backdrop-blur-xl border border-violet-500/30 rounded-3xl p-8 sm:p-12 text-center shadow-xl">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600/20 to-fuchsia-600/20 border border-violet-500/30 flex items-center justify-center mx-auto mb-4 text-violet-600 dark:text-violet-400">
+                                <i class="fa-solid fa-lock text-2xl"></i>
+                            </div>
+                            <h4 class="text-lg font-extrabold text-slate-900 dark:text-white">Videos, Posts සහ Voice Messages බැලීමට Log වන්න</h4>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-md mx-auto leading-relaxed">
+                                පළ කර ඇති Videos, Posts සහ Voice Messages නැරඹීමට නම් කරුණාකර වම් පස ඇති පෝරමයෙන් ඔබේ <strong class="text-violet-600 dark:text-violet-300">නම</strong> සහ <strong class="text-violet-600 dark:text-violet-300">Your IHD ID</strong> ඇතුළත් කර Log වන්න.
+                            </p>
+                            <button type="button" id="focus-login-btn" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-xs font-bold shadow-lg shadow-violet-600/25 transition-all cursor-pointer">
+                                <i class="fa-solid fa-right-to-bracket"></i>
+                                <span>දැන් Log වන්න</span>
+                            </button>
+                        </div>
+                    `;
+                    const focusBtn = document.getElementById('focus-login-btn');
+                    if (focusBtn) {
+                        focusBtn.addEventListener('click', () => {
+                            loginCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            loginNameInput.focus();
+                        });
+                    }
+                    return;
+                }
+
+                let filtered = feedbacks;
+                if (currentFilter === 'Male' || currentFilter === 'Female') {
+                    filtered = feedbacks.filter(f => f.category === currentFilter);
+                } else if (currentFilter === 'video' || currentFilter === 'post' || currentFilter === 'voice') {
+                    filtered = feedbacks.filter(f => f.postType === currentFilter);
+                }
+
+                showingCount.textContent = filtered.length;
+                feedbackList.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    feedbackList.innerHTML = `
+                        <div class="bg-white/80 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 rounded-3xl p-10 text-center">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center mx-auto mb-3 text-slate-500 dark:text-slate-400">
+                                <i class="fa-regular fa-comments text-xl"></i>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">තවමත් දත්ත නොමැත</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">පළමු Video, Post හෝ Voice Message එක ඔබ පළ කරන්න!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const activeUid = currentUser.ihdId;
+
+                filtered.forEach(item => {
+                    const ratingNum = Number(item.rating) || 5;
+                    let starsHTML = '';
+                    for (let i = 1; i <= 5; i++) {
+                        starsHTML += `<i class="fa-solid fa-star text-xs ${i <= ratingNum ? 'text-amber-400' : 'text-slate-300 dark:text-slate-700'}"></i>`;
+                    }
+
+                    const { typeBadge } = renderCategoryAndTypeBadges(item.category, item.postType);
+                    const likedBy = Array.isArray(item.likedBy) ? item.likedBy : [];
+                    const hasLiked = likedBy.includes(activeUid);
+                    const likesCount = likedBy.length;
+                    const viewsCount = Number(item.views) || 0;
+                    const comments = Array.isArray(item.comments) ? item.comments : [];
+                    const isCommentsOpen = openCommentSections.has(item.docId);
+                    const draftText = commentDrafts.get(item.docId) || '';
+
+                    const messageHTML = item.message
+                        ? `<p class="text-slate-700 dark:text-slate-300 text-sm leading-relaxed mt-4 whitespace-pre-line">${escapeHTML(item.message)}</p>`
+                        : '';
+
+                    const commentsListHTML = buildCommentsListHTML(comments);
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-white/95 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700/90 rounded-3xl p-5 sm:p-6 transition-all shadow-md shadow-slate-200/50 dark:shadow-lg dark:shadow-black/30';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600/20 to-fuchsia-600/20 dark:from-violet-600/30 dark:to-fuchsia-600/30 border border-violet-500/30 flex items-center justify-center font-bold text-sm text-violet-700 dark:text-violet-200 shrink-0">
+                                    ${escapeHTML((item.name || 'U').charAt(0).toUpperCase())}
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <h4 class="font-bold text-sm text-slate-900 dark:text-white">${escapeHTML(item.name || 'User')}</h4>
+                                        <span class="px-2 py-0.5 rounded-md bg-violet-500/10 dark:bg-violet-500/15 border border-violet-500/25 dark:border-violet-500/30 text-violet-700 dark:text-violet-300 font-mono text-[11px] font-semibold">
+                                            ${escapeHTML(item.ihdId || 'IHD')}
+                                        </span>
+                                        ${typeBadge}
+                                    </div>
+                                    <span class="text-[11px] text-slate-400 dark:text-slate-500">${formatTime(item.createdAt)}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-2.5 py-1 rounded-xl shrink-0">
+                                ${starsHTML}
+                            </div>
+                        </div>
+
+                        ${messageHTML}
+
+                        ${renderMediaHTML(item)}
+
+                        <!-- Views, Likes & Comments Action Bar -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mt-5 pt-3.5 border-t border-slate-200/80 dark:border-slate-800/60">
+                            <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 px-3 py-1.5 rounded-xl">
+                                <i class="fa-solid fa-eye text-sky-500 dark:text-sky-400"></i>
+                                <span><strong data-view-count="${escapeHTML(item.docId)}" class="text-slate-900 dark:text-white">${viewsCount}</strong> Views</span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button data-like-id="${escapeHTML(item.docId)}" class="like-btn flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all cursor-pointer ${hasLiked ? 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/35 dark:border-rose-500/40' : 'bg-slate-100 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/60'}">
+                                    <i class="fa-${hasLiked ? 'solid' : 'regular'} fa-heart ${hasLiked ? 'text-rose-500 dark:text-rose-400' : ''}"></i>
+                                    <span data-like-label="${escapeHTML(item.docId)}">Like (${likesCount})</span>
+                                </button>
+
+                                <button data-comment-toggle="${escapeHTML(item.docId)}" class="comment-toggle-btn flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all cursor-pointer ${isCommentsOpen ? 'bg-violet-600/15 dark:bg-violet-600/25 text-violet-700 dark:text-violet-200 border border-violet-500/35 dark:border-violet-500/40' : 'bg-slate-100 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/60'}">
+                                    <i class="fa-regular fa-comment-dots text-violet-600 dark:text-violet-400"></i>
+                                    <span data-comment-label="${escapeHTML(item.docId)}">Comments (${comments.length})</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Collapsible Comments Section -->
+                        <div data-comment-box="${escapeHTML(item.docId)}" class="${isCommentsOpen ? '' : 'hidden'} mt-4 pt-3.5 border-t border-slate-200/80 dark:border-slate-800/60 space-y-3">
+                            <div data-comments-list="${escapeHTML(item.docId)}" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                                ${commentsListHTML}
+                            </div>
+
+                            <form data-comment-form="${escapeHTML(item.docId)}" class="comment-form flex items-center gap-2 pt-1">
+                                <input type="text" maxlength="200" value="${escapeHTML(draftText)}" data-comment-input="${escapeHTML(item.docId)}" placeholder="Comment එකක් ලියන්න..." 
+                                    class="comment-input flex-1 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-all">
+                                <button type="submit" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition-all cursor-pointer shrink-0 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>Send</span>
+                                </button>
+                            </form>
+                        </div>
+                    `;
+                    feedbackList.appendChild(card);
+
+                    
+                    if (!item.videoUrl && !item.voiceUrl) {
+                        registerView(item.docId);
+                    }
+                });
+
+                
+                document.querySelectorAll('video[data-media-id], audio[data-media-id]').forEach(mediaEl => {
+                    mediaEl.addEventListener('play', () => {
+                        const docId = mediaEl.getAttribute('data-media-id');
+                        if (docId) registerView(docId);
+                    });
+                });
+
+              
+                document.querySelectorAll('.protected-video-wrapper[data-media-doc]').forEach(wrapper => {
+                    wrapper.addEventListener('pointerdown', () => {
+                        const docId = wrapper.getAttribute('data-media-doc');
+                        if (docId) registerView(docId);
+                    });
+                });
+
+                
+                document.querySelectorAll('.like-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const docId = btn.getAttribute('data-like-id');
+                        if (docId) toggleLike(docId);
+                    });
+                });
+
+                
+                document.querySelectorAll('.comment-toggle-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const docId = btn.getAttribute('data-comment-toggle');
+                        if (!docId) return;
+                        if (openCommentSections.has(docId)) {
+                            openCommentSections.delete(docId);
+                        } else {
+                            openCommentSections.add(docId);
+                        }
+                        const box = document.querySelector(`[data-comment-box="${CSS.escape(docId)}"]`);
+                        if (box) box.classList.toggle('hidden');
+                    });
+                });
+
+               
+                document.querySelectorAll('.comment-input').forEach(input => {
+                    input.addEventListener('input', () => {
+                        const docId = input.getAttribute('data-comment-input');
+                        if (docId) commentDrafts.set(docId, input.value);
+                    });
+                });
+
+                document.querySelectorAll('.comment-form').forEach(cForm => {
+                    cForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const docId = cForm.getAttribute('data-comment-form');
+                        if (!docId) return;
+
+                        if (!currentUser) {
+                            showToast('Comment කිරීමට පළමුව ඔබේ Profile එකට Log වන්න.', 'error');
+                            return;
+                        }
+
+                        const input = cForm.querySelector('.comment-input');
+                        const text = sanitizeTextInput(input ? input.value : '', 200);
+                        if (!text) {
+                            showToast('කරුණාකර Comment එකක් ඇතුළත් කරන්න.', 'error');
+                            return;
+                        }
+
+                        await addComment(docId, text);
+                    });
+                });
+            }
+
+            
+            function updateCommentUIInPlace(docId, updatedComments) {
+                const escapedId = CSS.escape(docId);
+                const listEl = document.querySelector(`[data-comments-list="${escapedId}"]`);
+                if (listEl) {
+                    listEl.innerHTML = buildCommentsListHTML(updatedComments);
+                    listEl.scrollTop = listEl.scrollHeight;
+                }
+                const labelEl = document.querySelector(`[data-comment-label="${escapedId}"]`);
+                if (labelEl) {
+                    labelEl.textContent = `Comments (${updatedComments.length})`;
+                }
+                const inputEl = document.querySelector(`[data-comment-input="${escapedId}"]`);
+                if (inputEl) {
+                    inputEl.value = '';
+                }
+            }
+
+          
+            function updateLikeUIInPlace(docId, likedBy, uid) {
+                const escapedId = CSS.escape(docId);
+                const hasLiked = likedBy.includes(uid);
+                const likesCount = likedBy.length;
+                const btn = document.querySelector(`.like-btn[data-like-id="${escapedId}"]`);
+                if (!btn) return;
+
+                btn.className = `like-btn flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                    hasLiked
+                        ? 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/35 dark:border-rose-500/40'
+                        : 'bg-slate-100 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/60'
+                }`;
+                btn.innerHTML = `
+                    <i class="fa-${hasLiked ? 'solid' : 'regular'} fa-heart ${hasLiked ? 'text-rose-500 dark:text-rose-400' : ''}"></i>
+                    <span data-like-label="${escapeHTML(docId)}">Like (${likesCount})</span>
+                `;
+            }
+
+            
+            async function addComment(docId, text) {
+                const item = feedbacks.find(f => f.docId === docId);
+                if (!item || !currentUser) return;
+
+                const updatedComments = Array.isArray(item.comments) ? [...item.comments] : [];
+                updatedComments.push({
+                    name: currentUser.name,
+                    ihdId: currentUser.ihdId,
+                    text: text,
+                    createdAt: Date.now()
+                });
+
+                item.comments = updatedComments;
+                commentDrafts.delete(docId);
+                openCommentSections.add(docId);
+
+                lastDataSignature = feedbacks
+                    .map(f => `${f.docId}:${f.views || 0}:${(f.likedBy || []).length}:${(f.comments || []).length}:${f.createdAt}`)
+                    .join('|');
+
+                updateCommentUIInPlace(docId, updatedComments);
+
+                try {
+                    const safeDocId = encodeURIComponent(docId);
+                    await fetch(`https://krrish-92819-default-rtdb.firebaseio.com/uwe_feedbacks/${safeDocId}.json`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ comments: updatedComments })
+                    });
+                    showToast('ඔබේ Comment එක සාර්ථකව එක් විය!', 'success');
+                } catch (e) {
+                    showToast('Comment එක Save කිරීමට නොහැකි විය.', 'error');
+                }
+            }
+
+          
+            async function toggleLike(docId) {
+                const item = feedbacks.find(f => f.docId === docId);
+                if (!item || !currentUser) return;
+
+                const uid = currentUser.ihdId;
+                const likedBy = Array.isArray(item.likedBy) ? [...item.likedBy] : [];
+                const index = likedBy.indexOf(uid);
+
+                if (index === -1) {
+                    likedBy.push(uid);
+                } else {
+                    likedBy.splice(index, 1);
+                }
+
+                item.likedBy = likedBy;
+                lastDataSignature = feedbacks
+                    .map(f => `${f.docId}:${f.views || 0}:${(f.likedBy || []).length}:${(f.comments || []).length}:${f.createdAt}`)
+                    .join('|');
+
+                updateLikeUIInPlace(docId, likedBy, uid);
+
+                try {
+                    const safeDocId = encodeURIComponent(docId);
+                    await fetch(`https://krrish-92819-default-rtdb.firebaseio.com/uwe_feedbacks/${safeDocId}.json`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ likedBy })
+                    });
+                } catch (e) {}
+            }
+
+           
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                if (!currentUser) {
+                    showToast('කරුණාකර පළමුව ඔබේ Profile එකට Log වන්න.', 'error');
+                    return;
+                }
+
+               
+                const now = Date.now();
+                if (now - lastSubmitTime < 5000) {
+                    showToast('කරුණාකර තත්පර කිහිපයක් රැඳී සිට නැවත උත්සාහ කරන්න.', 'error');
+                    return;
+                }
+
+                if (isProcessingMedia || isRecording) {
+                    showToast('කරුණාකර Recording නතර කර හෝ Media සැකසෙන තෙක් මොහොතක් රැඳී සිටින්න.', 'error');
+                    return;
+                }
+
+                const rating = Math.min(5, Math.max(1, parseInt(ratingInput.value, 10) || 5));
+                const message = sanitizeTextInput(messageInput.value, 400);
+                const selectedCategoryRadio = document.querySelector('input[name="item-category"]:checked');
+                const category = selectedCategoryRadio ? selectedCategoryRadio.value : null;
+
+              
+                if (category !== 'Male' && category !== 'Female') {
+                    showToast('Category (Male / Female) අනිවාර්යයෙන් තෝරන්න!', 'error');
+                    return;
+                }
+
+                let finalVideoUrl = null;
+                let finalPostImgUrl = null;
+                let finalVoiceUrl = null;
+
+                if (activeContentType === 'video') {
+                    const rawVideoUrl = videoUrlInput.value.trim();
+                    if (!selectedVideoFile && !rawVideoUrl) {
+                        showToast('කරුණාකර Video එකක් Upload කරන්න හෝ Video Link එකක් දමන්න.', 'error');
+                        return;
+                    }
+                    if (!selectedVideoFile && !isValidSafeVideoSource(rawVideoUrl)) {
+                        showToast('වලංගු Video Link එකක් හෝ Video File එකක් ඇතුළත් කරන්න.', 'error');
+                        return;
+                    }
+                    finalVideoUrl = rawVideoUrl || null;
+                } else if (activeContentType === 'post') {
+                    finalPostImgUrl = selectedPostImageData || null;
+                    if (!message && !finalPostImgUrl) {
+                        showToast('කරුණාකර Post එක සඳහා අදහසක් ලියන්න හෝ ඡායාරූපයක් එක් කරන්න.', 'error');
+                        return;
+                    }
+                    if (finalPostImgUrl && !isValidSafeImageSource(finalPostImgUrl)) {
+                        showToast('වලංගු ඡායාරූපයක් තෝරන්න.', 'error');
+                        return;
+                    }
+                } else if (activeContentType === 'voice') {
+                    finalVoiceUrl = recordedVoiceData || null;
+                    if (!finalVoiceUrl || !isValidSafeAudioSource(finalVoiceUrl)) {
+                        showToast('කරුණාකර Mic එක ඔබා Voice Message එකක් Record කරන්න.', 'error');
+                        return;
+                    }
+                }
+
+                const submitBtn = document.getElementById('submit-post-btn');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-70');
+
+                try {
+                  
+                    if (activeContentType === 'video' && selectedVideoFile) {
+                        isProcessingMedia = true;
+                        finalVideoUrl = await uploadVideoToCloudStorage(selectedVideoFile);
+                        isProcessingMedia = false;
+                    }
+
+                    const newFeedbackData = {
+                        postType: activeContentType,
+                        name: currentUser.name,
+                        ihdId: currentUser.ihdId,
+                        rating: rating,
+                        message: message,
+                        videoUrl: finalVideoUrl,
+                        postImageUrl: finalPostImgUrl,
+                        voiceUrl: finalVoiceUrl,
+                        category: category,
+                        videoGender: category, 
+                        createdAt: Date.now(),
+                        views: 0,
+                        likedBy: [],
+                        comments: []
+                    };
+
+                    const res = await fetch(RTDB_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newFeedbackData)
+                    });
+
+                    if (!res.ok) {
+                        throw new Error('Database write failed');
+                    }
+
+                    lastSubmitTime = Date.now();
+                    const resData = await res.json();
+                    feedbacks.unshift({
+                        docId: resData.name || ('rtdb-' + Date.now()),
+                        ...newFeedbackData
+                    });
+                    lastDataSignature = feedbacks
+                        .map(item => `${item.docId}:${item.views || 0}:${(item.likedBy || []).length}:${(item.comments || []).length}:${item.createdAt}`)
+                        .join('|');
+                    updateStats();
+                    renderFeedbacks();
+
+                  
+                    form.reset();
+                    selectedVideoFile = null;
+                    selectedPostImageData = null;
+                    recordedVoiceData = null;
+                    videoFileLabel.textContent = 'Device එකෙන් Video එකක් තෝරන්න (Max 1GB)';
+                    videoUploadProgressWrap.classList.add('hidden');
+                    videoUploadBar.style.width = '0%';
+                    postImgLabel.textContent = 'ඡායාරූපයක් එක් කරන්න (Max 3MB - Optional)';
+                    clearPostImgBtn.classList.add('hidden');
+                    voicePreviewAudio.src = '';
+                    voicePreviewBox.classList.add('hidden');
+                    clearVoiceBtn.classList.add('hidden');
+                    micTimer.classList.add('hidden');
+                    micStatusText.textContent = 'Voice Cut එකක් Record කිරීමට Mic එක ඔබන්න';
+                    updateVideoSectionUI();
+                    ratingInput.value = 5;
+                    ratingLabel.textContent = ratingDescriptions[5];
+                    updateStarsVisual(5);
+                    charCount.textContent = '0 / 400';
+
+                    showToast('සාර්ථකයි! ඔබේ පළ කිරීම Firebase Cloud හි ගබඩා විය 🎉', 'success');
+                } catch (error) {
+                    isProcessingMedia = false;
+                    videoUploadProgressWrap.classList.add('hidden');
+                    showToast('Video Upload කිරීමේදී දෝෂයකි. Firebase Storage Rules පරීක්ෂා කරන්න.', 'error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-70');
+                }
+            });
+
+       
+            setContentTypeTab('video');
+            checkSavedProfile();
+            loadFromRealtimeDB(true);
+            setInterval(() => loadFromRealtimeDB(false), 5000);
+        })();
     </script>
 </body>
 </html>
